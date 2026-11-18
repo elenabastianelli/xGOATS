@@ -25,7 +25,7 @@ Every step is shown in two ways: **first with GitHub Desktop** (buttons, recomme
 
 **Working every day**
 
-10. [Daily routine](#10-daily-routine)
+10. [Workflow: one branch for each piece of work](#10-workflow-one-branch-for-each-piece-of-work)
 11. [Pull Requests](#11-pull-requests)
 12. [Conflicts](#12-conflicts)
 13. [Practice: your first Pull Request](#13-practice-your-first-pull-request)
@@ -40,7 +40,7 @@ Every step is shown in two ways: **first with GitHub Desktop** (buttons, recomme
 ## 1. What GitHub is
 
 GitHub keeps our project online, with the **full history of every change**.
-Each of us works on a **personal copy (branch)** and, when a piece of work is ready, adds it to the **official version (`main`)**.
+For every piece of work we create a **new branch** (a separate copy of the project) and, when the work is ready, we add it to the **official version (`main`)**.
 This way nobody overwrites anyone else's work, and any previous version can always be recovered.
 
 ---
@@ -93,7 +93,8 @@ GitHub Desktop **simplifies the work**: it shows which files you changed, and yo
 2. Open it and click **Sign in to GitHub.com**, then authorize it in the browser.
 3. On the **Configure Git** screen, confirm your name and the email of your GitHub account. Git attaches them to every save (commit).
 4. Download the repository: **File → Clone repository** → **GitHub.com** tab → select `elenabastianelli/xGOATS` → choose a folder → **Clone**.
-5. Go to your branch: click **Current Branch** at the top → select **your name**.
+
+After cloning you are on `main`. Don't work on it directly: for every piece of work you create a new branch (see [section 10](#10-workflow-one-branch-for-each-piece-of-work)).
 
 ---
 
@@ -122,19 +123,15 @@ git config --global pull.rebase false
 
 The third line tells Git to combine work by merging when you pull. Without it, some pulls stop with an error.
 
-**Terminal only (if you don't use GitHub Desktop):** download the repository and go to your branch:
+**Terminal only (if you don't use GitHub Desktop):** download the repository:
 
 ```bash
 cd ~/Desktop
 git clone https://github.com/elenabastianelli/xGOATS.git
 cd xGOATS
-git switch YourName
 ```
 
 Then open the folder in VS Code: **File → Open Folder → xGOATS**.
-
-> [!NOTE]
-> Branch names are case-sensitive: `Andrew` works, `andrew` does not.
 
 ---
 
@@ -155,12 +152,12 @@ Always check what it writes before you commit it.
 |---|---|
 | **Repository (repo)** | The project folder: all the files plus the full history of changes. Ours is `xGOATS`. |
 | **Clone** | Download a copy of the repository to your computer. You do it once. |
-| **Branch** | A separate line of work. Each of us has one. Changes on a branch don't affect the others until they are merged. |
+| **Branch** | A separate copy of the project for one piece of work. Changes on a branch don't affect `main` until they are merged. The files in your folder are always those of the branch you are on. |
 | **Commit** | A saved snapshot of your changes, with a message that describes them. The list of commits is the history of the project. |
 | **Stage** | Choose which changes go into the next commit (in Desktop: tick the file; in the terminal: `git add`). |
 | **origin** | The name Git gives to the copy of the repository on GitHub (e.g. `origin/main`). |
 | **Push** | Upload your commits to GitHub. Until you push, they exist only on your computer. |
-| **Fetch / Pull** | Fetch checks GitHub for new commits. Pull downloads them into your folder. |
+| **Fetch / Pull** | Fetch checks GitHub for new commits. Pull downloads them into **the branch you are on**. |
 | **Pull Request (PR)** | A request to merge your branch into `main`. Teammates can review the changes before the merge. |
 | **Merge** | Combine the changes of one branch into another. |
 | **Conflict** | Two branches changed the same lines of the same file. Git can't choose, so you choose which version to keep. |
@@ -170,61 +167,92 @@ Always check what it writes before you commit it.
 ## 9. Our repository and rules
 
 - **Repository:** https://github.com/elenabastianelli/xGOATS (private: only invited people can see it)
-- **Branches:** `main` (the official version) plus one branch per person.
+- **`main`** is the official version. It receives work **only through Pull Requests**.
+- **One branch for each piece of work**, always created from the updated `main`, and deleted after the merge:
 
-```mermaid
-flowchart LR
-    M["main<br/>official version"]
-    M --> E["Elena"]
-    M --> A["Andrew"]
-    M --> F["Flavio"]
-    M --> MI["Mila"]
-    M --> B["Baris"]
+```text
+update main → new branch → work, commit, push → Pull Request → merge into main → delete the branch
+     ▲                                                                                  │
+     └────────────────────────────── next piece of work ────────────────────────────────┘
 ```
-
-`main` receives work **only through Pull Requests**. Everyone works on their own branch.
 
 ### Rules
 
 1. Never commit directly to `main`.
-2. Work only on your own branch. Check it before you start (Desktop: **Current Branch**; VS Code: bottom-left corner; terminal: `git status`).
-3. Get the latest changes before you start (see the [daily routine](#10-daily-routine)).
+2. Before you start something new, update `main` and create a new branch from it.
+3. Name branches `yourname-what-you-do`, lowercase with hyphens (e.g. `elena-shot-map`).
 4. Commit often, in small steps, with clear messages.
 5. Push at the end of every work session, otherwise your work exists only on your computer.
-6. Never upload passwords, API keys or personal data. GitHub rejects files over **100 MB**: keep large datasets outside the repository (e.g. in the team's shared Drive).
-7. If two people work on the same file, agree on who edits which part. Don't edit the same notebook (`.ipynb`) at the same time: notebook conflicts are hard to fix.
-8. Don't delete your branch after a merge: we keep using it.
+6. Keep branches short: open the Pull Request as soon as the piece of work is done.
+7. Never upload passwords, API keys or personal data. GitHub rejects files over **100 MB**: keep large datasets outside the repository (e.g. in the team's shared Drive).
+8. If two people work on the same file, agree on who edits which part. Don't edit the same notebook (`.ipynb`) at the same time: notebook conflicts are hard to fix.
 
 ---
 
-## 10. Daily routine
+## 10. Workflow: one branch for each piece of work
 
-### With GitHub Desktop
+### 1. Start a new piece of work
 
-1. **Current Branch** → select your name.
-2. Click **Fetch origin**. If the button becomes **Pull origin**, click it.
-3. **Branch → Update from main** (brings in the work merged by teammates).
-4. **Repository → Open in Visual Studio Code** and work on your files.
-5. Back in GitHub Desktop, the **Changes** tab lists the modified files. Tick the ones to save.
-6. Write a **Summary** (the commit message) and click **Commit to YourName**.
-7. Click **Push origin**.
+**With GitHub Desktop**
 
-### With the terminal
+1. **Current Branch** → select `main`.
+2. Click **Fetch origin**. If the button becomes **Pull origin**, click it: now `main` is up to date.
+3. **Current Branch → New Branch** → write the name (e.g. `elena-shot-map`) → **Create Branch**.
+4. Click **Publish branch** to upload the new branch to GitHub.
+
+**With the terminal**
 
 ```bash
-git switch YourName                 # 1. go to your branch
-git pull                            # 2. latest version of your branch
-git pull origin main --no-edit      # 3. bring in the team's work from main
-
-# 4. work on your files...
-
-git status                          # see what changed
-git add .                           # 5. select ALL changes (or: git add file_name)
-git commit -m "Add shot map for match 3"   # 6. commit with a message
-git push                            # 7. upload to GitHub
+git switch main                       # go to main
+git pull                              # update main
+git switch -c elena-shot-map          # create the new branch and go to it
+git push -u origin elena-shot-map     # upload the new branch to GitHub
 ```
 
-`--no-edit` uses the automatic message for the merge, so Git doesn't open a text editor.
+### 2. Work, commit and push
+
+**With GitHub Desktop**
+
+1. **Repository → Open in Visual Studio Code** and work on your files.
+2. Back in GitHub Desktop, the **Changes** tab lists the modified files. Tick the ones to save.
+3. Write a **Summary** (the commit message) and click **Commit to elena-shot-map**.
+4. Click **Push origin**.
+
+**With the terminal**
+
+```bash
+git status                                  # see what changed
+git add .                                   # select ALL changes (or: git add file_name)
+git commit -m "Add shot map for match 3"    # commit with a message
+git push                                    # upload to GitHub
+```
+
+Work not finished? The next day go back to the same branch (**Current Branch** → your branch, or `git switch elena-shot-map`) and continue.
+
+> [!TIP]
+> If your work lasts several days and `main` changes in the meantime, you can bring the new work of `main` into your branch: **Branch → Update from main** (terminal: `git pull origin main --no-edit`).
+
+### 3. Open a Pull Request
+
+When the work is ready, open a Pull Request (see [section 11](#11-pull-requests)).
+
+### 4. After the merge
+
+**With GitHub Desktop**
+
+1. On the Pull Request page on GitHub, click **Delete branch**.
+2. In GitHub Desktop: **Current Branch** → `main` → **Fetch origin** → **Pull origin**. Now `main` contains your work.
+3. Optional: delete the old branch from your computer too (select it, then **Branch → Delete…**).
+
+**With the terminal**
+
+```bash
+git switch main                     # go back to main
+git pull                            # download the updated main
+git branch -d elena-shot-map        # delete the old branch from your computer
+```
+
+For the next piece of work, start again from step 1.
 
 ### Writing commit messages
 
@@ -244,7 +272,7 @@ When your work is ready to go into `main`, open a Pull Request.
 
 ### With GitHub Desktop
 
-1. Click **Push origin** (if there are commits to upload).
+1. Make sure everything is uploaded (**Push origin**).
 2. **Branch → Create Pull Request**. The browser opens on GitHub. Continue from *On the website* below.
 
 ### With the terminal
@@ -258,16 +286,16 @@ When your work is ready to go into `main`, open a Pull Request.
 
    ```text
    ┌──────────────────────────────────────────────────────────┐
-   │  base: main   <──   compare: YourName    Able to merge   │
+   │  base: main  <──  compare: elena-shot-map  Able to merge │
    └──────────────────────────────────────────────────────────┘
-       destination         your branch
+      destination       your branch
    ```
 
 2. Write a **title** and a short **description**: what you did and how to check it.
 3. Click **Create pull request**.
 4. Under **Reviewers** (right column), choose a teammate.
 5. After the approval, click **Merge pull request → Confirm merge**.
-6. Don't click **Delete branch**.
+6. Click **Delete branch**: the work is now in `main`, the branch is no longer needed.
 
 To fix something after opening the PR, just commit and push again on your branch: the PR updates automatically.
 
@@ -277,7 +305,9 @@ To fix something after opening the PR, just commit and push again on your branch
 
 ## 12. Conflicts
 
-When you update your branch from `main`, Git combines the changes by itself. It stops only if your branch and `main` changed **the same lines of the same file** (or lines right next to each other): this is a **conflict**. Git marks the file like this:
+A conflict happens when `main` changed **the same lines of the same file** (or lines right next to each other) that you changed on your branch. The Pull Request then shows **This branch has conflicts that must be resolved**.
+
+To fix it, bring `main` into your branch (Desktop: **Branch → Update from main**; terminal: `git pull origin main --no-edit`). Git marks the file like this:
 
 ```text
 <<<<<<< HEAD
@@ -296,7 +326,7 @@ team_name = "The GOATs"
 2. Click **Open in Visual Studio Code** next to each file.
 3. VS Code shows buttons above each conflict: **Accept Current Change** (yours), **Accept Incoming Change** (from `main`), **Accept Both Changes**. Choose one, or edit the text by hand. Save.
 4. Back in GitHub Desktop, click the button at the bottom of the window to complete the merge.
-5. Click **Push origin**.
+5. Click **Push origin**. The Pull Request can now be merged.
 
 ### With the terminal
 
@@ -310,7 +340,7 @@ team_name = "The GOATs"
    git push
    ```
 
-**To avoid conflicts:** update from `main` often, tell the team which files and which parts you are working on, and commit in small steps.
+**To avoid conflicts:** start every piece of work from the updated `main`, keep branches short, and tell the team which files and which parts you are working on.
 
 ---
 
@@ -318,10 +348,10 @@ team_name = "The GOATs"
 
 A safe exercise to try the whole workflow once:
 
-1. Go to your branch and update it (steps 1–3 of the [daily routine](#10-daily-routine)).
+1. Create a new branch from the updated `main`, e.g. `yourname-player-card` (step 1 of the [workflow](#10-workflow-one-branch-for-each-piece-of-work)).
 2. Create the file `players/YourName.md` (create the `players` folder if it doesn't exist) with one line about yourself.
 3. Commit with the message `Add YourName player card` and push.
-4. Open a Pull Request into `main`, ask a teammate to review it, then merge it.
+4. Open a Pull Request into `main`, ask a teammate to review it, merge it and delete the branch.
 
 Everyone creates a different file, so there are no conflicts.
 
@@ -332,18 +362,22 @@ Everyone creates a different file, so there are no conflicts.
 <details>
 <summary><b>I worked on <code>main</code> by mistake</b></summary>
 
-If you **haven't committed yet**:
+If you **haven't committed yet**, create a new branch now: your changes move with you.
 
-- **GitHub Desktop:** **Current Branch** → select your name → choose **Bring my changes to YourName**.
-- **Terminal:**
-
-  ```bash
-  git stash              # set the changes aside
-  git switch YourName    # go to your branch
-  git stash pop          # put the changes back
-  ```
+- **GitHub Desktop:** **Current Branch → New Branch** → write the name → **Create Branch**. If asked, choose to **bring your changes** to the new branch.
+- **Terminal:** `git switch -c yourname-what-you-do`
 
 If you **already committed** on `main`: don't push, ask Elena for help.
+
+</details>
+
+<details>
+<summary><b>I don't see the latest changes of <code>main</code> in my files</b></summary>
+
+Fetch and Pull update only **the branch you are on**. Your folder shows the files of that branch.
+
+- To see the latest `main`: go to `main` and pull (**Current Branch** → `main` → **Pull origin**; terminal: `git switch main`, `git pull`).
+- To bring the latest `main` into your branch: **Branch → Update from main** (terminal: `git pull origin main --no-edit`).
 
 </details>
 
@@ -392,13 +426,6 @@ The terminal is not in the project folder. In VS Code open the `xGOATS` folder (
 
 </details>
 
-<details>
-<summary><b>"fatal: invalid reference" when switching branch</b></summary>
-
-Branch names are case-sensitive: use `Andrew`, not `andrew`.
-
-</details>
-
 ---
 
 ## 15. Cheat sheet
@@ -406,12 +433,15 @@ Branch names are case-sensitive: use `Andrew`, not `andrew`.
 | Action | GitHub Desktop | Terminal |
 |---|---|---|
 | Download the repository (once) | **File → Clone repository** | `git clone https://github.com/elenabastianelli/xGOATS.git` |
-| Go to my branch | **Current Branch** → your name | `git switch YourName` |
+| Update `main` | **Current Branch** → `main` → **Fetch origin** → **Pull origin** | `git switch main`, `git pull` |
+| Create a new branch | **Current Branch → New Branch** | `git switch -c yourname-what-you-do` |
+| Upload a new branch the first time | **Publish branch** | `git push -u origin yourname-what-you-do` |
+| Go to an existing branch | **Current Branch** → select it | `git switch branch-name` |
 | See what I changed | **Changes** tab | `git status`, `git diff` |
-| Get the latest version of my branch | **Fetch origin** → **Pull origin** | `git pull` |
-| Bring in the team's work from `main` | **Branch → Update from main** | `git pull origin main --no-edit` |
 | Select changes for the commit | Tick the files | `git add .` |
-| Commit | **Summary** + **Commit to YourName** | `git commit -m "message"` |
+| Commit | **Summary** + **Commit to branch-name** | `git commit -m "message"` |
 | Upload to GitHub | **Push origin** | `git push` |
 | Open a Pull Request | **Branch → Create Pull Request** | Repository page → **Compare & pull request** |
+| Bring `main` into my branch (if needed) | **Branch → Update from main** | `git pull origin main --no-edit` |
+| Delete a merged branch | **Delete branch** on the PR page, then **Branch → Delete…** | `git branch -d branch-name` |
 | See the history | **History** tab | `git log --oneline` |
