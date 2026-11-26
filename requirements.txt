@@ -1,0 +1,12 @@
+# Python 3.12 (as on Colab). Setup:
+#   uv venv --python 3.12 .venv && uv pip install -r requirements.txt
+numpy
+pandas>=2.2,<3   # pandas 3 returns read-only arrays: team_tech1_mila1.py (cell 119, without .copy()) would fail
+scipy
+matplotlib
+pyarrow          # parquet files in cache/
+jinja2           # pandas .style (cell 15)
+statsmodels      # Step 7 regressions (Flavio's additions)
+imageio-ffmpeg   # movie and GIF (Flavio's additions)
+ipykernel        # "Run Cell" in VS Code; also provides IPython.display
+scikit-learn     # Team Tech 2 (tt2/): penalised logistic regressions and ridge, used for training only
