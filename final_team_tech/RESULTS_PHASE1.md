@@ -1,6 +1,6 @@
 # Phase 1 results: the Codabench baseline workflow
 
-xGOATs Final Team Tech · 9 December 2026 · plan: `FINAL_PLAN.md`, Phase 1 (Elena's critical path)
+xGOATs Final Team Tech · 9 December 2026 · team plan, Phase 1 (Elena's critical path)
 
 **Verdict: Phase 1 is complete.** Our 6 matches are in the exact Codabench format, every model is now tested the way
 Codabench scores it, and what we test is exactly what Codabench runs.
@@ -16,7 +16,7 @@ Codabench scores it, and what we test is exactly what Codabench runs.
 | 1.4b Models in NumPy (`harness/npmodels.py`) | Same results as scikit-learn (Ridge 1.7e-15, logistic 8.9e-8); scikit-learn no longer used |
 | 1.5 Harness (`harness/build_windows.py`, `harness/harness.py`) | Variables from the Codabench code on the match cut at each cutoff; each match left out once; the kit's own scoring code; runs in 4 seconds |
 | 1.6a Prefix test | Pass (60 cutoffs near restarts, spell edges, start of halves) |
-| 1.6b Training = Codabench (`harness/check_submission.py`) | Pass: the kit's ingestion program gives the same predictions as the harness (0 of 442,000 Task 1 labels differ; Task 2 1e-16) |
+| 1.6b Training = Codabench (test of the 8 Dec version; script not included) | Pass: the kit's ingestion program gives the same predictions as the harness (0 of 442,000 Task 1 labels differ; Task 2 1e-16) |
 | 1.6 / 1.7 Baselines and starting model | Table below |
 
 ## The official windows (important)

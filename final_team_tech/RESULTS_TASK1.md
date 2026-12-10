@@ -1,6 +1,6 @@
 # Task 1 (possession): results
 
-xGOATs Final Team Tech · 10 December 2026 · `FINAL_PLAN.md`, Phase 2 (ideas from Mila's
+xGOATs Final Team Tech · 10 December 2026 · team plan, Phase 2 (ideas from Mila's
 `xGOATs_forecasting_discussion_v2.html`)
 
 All numbers: official-format windows (1,839 windows, 6 matches), each match left out once, every setting chosen on
