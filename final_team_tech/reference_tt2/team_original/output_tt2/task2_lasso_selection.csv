@@ -1,0 +1,23 @@
+feature,share non-zero
+control_now,0.96
+home_on_ball,1.0
+home_on_ball_x_time_since_switch,0.92
+home_on_ball_x_switches_40s,0.51
+home_on_ball_x_switches_120s,0.61
+home_on_ball_x_poss_share_60s,0.9
+home_on_ball_x_poss_share_300s,0.76
+home_on_ball_x_ball_x,0.85
+home_on_ball_x_ball_y_abs,0.55
+home_on_ball_x_proximity_ratio,0.95
+home_on_ball_x_pressure_carrier,0.96
+home_on_ball_x_support_area,0.9
+home_on_ball_x_ball_speed,0.72
+home_on_ball_x_ball_free,0.98
+home_on_ball_x_near_touchline,0.88
+home_on_ball_x_near_goalline,0.63
+home_on_ball_x_out_soon,0.97
+control_trend,0.75
+proj_change_2s,0.55
+proj_change_5s,1.0
+effort_home,0.36
+effort_away,0.88

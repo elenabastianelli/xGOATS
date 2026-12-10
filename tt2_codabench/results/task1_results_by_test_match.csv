@@ -1,0 +1,319 @@
+model,features,fold,penalty,windows,macro_f1,switch_mae,rmse_blocks,auc_loss_5s
+persistence,-,J03WMX,,680,0.5879,3.8088,0.6286,
+mean switches,-,J03WMX,,680,0.5419,1.95,0.6651,
+persistence,-,J03WOH,,569,0.5656,3.2179,0.6467,
+mean switches,-,J03WOH,,569,0.544,1.5712,0.6647,
+persistence,-,J03WOY,,602,0.5499,3.3239,0.6602,
+mean switches,-,J03WOY,,602,0.5412,1.7525,0.6668,
+persistence,-,J03WPY,,640,0.5903,3.0875,0.6137,
+mean switches,-,J03WPY,,640,0.5372,1.5344,0.668,
+persistence,-,J03WQQ,,669,0.5814,2.852,0.6344,
+mean switches,-,J03WQQ,,669,0.5377,1.6069,0.6709,
+persistence,-,J03WR9,,682,0.5873,2.6466,0.6172,
+mean switches,-,J03WR9,,682,0.5385,1.6026,0.6688,
+ols,S0 load,J03WMX,,680,0.5765,3.3456,0.4676,0.5118
+ols,S0 load,J03WOH,,569,0.5711,3.0246,0.4689,0.5743
+ols,S0 load,J03WOY,,602,0.5496,2.9934,0.4753,0.5265
+ols,S0 load,J03WPY,,640,0.5994,2.7578,0.4655,0.501
+ols,S0 load,J03WQQ,,669,0.5794,2.562,0.471,0.5388
+ols,S0 load,J03WR9,,682,0.5706,2.5733,0.4674,0.5449
+ridge,S0 load,J03WMX,1000.0,680,0.5868,3.5088,0.4672,0.5165
+"ridge, tuned rule",S0 load,J03WMX,"alpha 1000.0; threshold 0.55, margin 0.0",680,0.5476,2.8809,0.4672,0.5165
+ridge,S0 load,J03WOH,1000.0,569,0.5668,3.1863,0.4697,0.5758
+"ridge, tuned rule",S0 load,J03WOH,"alpha 1000.0; threshold 0.55, margin 0.0",569,0.5724,2.2425,0.4697,0.5758
+ridge,S0 load,J03WOY,1000.0,602,0.5537,3.1296,0.475,0.5304
+"ridge, tuned rule",S0 load,J03WOY,"alpha 1000.0; threshold 0.55, margin 0.0",602,0.5575,2.4568,0.475,0.5304
+ridge,S0 load,J03WPY,1000.0,640,0.5941,2.8516,0.4657,0.5035
+"ridge, tuned rule",S0 load,J03WPY,"alpha 1000.0; threshold 0.55, margin 0.0",640,0.5492,2.3062,0.4657,0.5035
+ridge,S0 load,J03WQQ,1000.0,669,0.5782,2.6188,0.4707,0.5402
+"ridge, tuned rule",S0 load,J03WQQ,"alpha 1000.0; threshold 0.55, margin 0.0",669,0.5576,2.0419,0.4707,0.5402
+ridge,S0 load,J03WR9,1000.0,682,0.5764,2.4883,0.467,0.5437
+"ridge, tuned rule",S0 load,J03WR9,"alpha 1000.0; threshold 0.55, margin 0.0",682,0.5614,1.9311,0.467,0.5437
+lasso,S0 load,J03WMX,0.0001,680,0.5765,3.3647,0.4676,0.5122
+lasso,S0 load,J03WOH,0.01,569,0.5656,3.2179,0.4704,0.5549
+lasso,S0 load,J03WOY,0.01,602,0.55,3.3056,0.475,0.5275
+lasso,S0 load,J03WPY,0.01,640,0.59,2.9875,0.466,0.5052
+lasso,S0 load,J03WQQ,0.0001,669,0.5795,2.5561,0.471,0.5388
+lasso,S0 load,J03WR9,0.0001,682,0.5709,2.5704,0.4674,0.5449
+elasticnet,S0 load,J03WMX,0.0001,680,0.5765,3.3559,0.4676,0.512
+elasticnet,S0 load,J03WOH,0.01,569,0.5657,3.2074,0.4702,0.5549
+elasticnet,S0 load,J03WOY,0.0001,602,0.5496,2.9934,0.4753,0.5265
+elasticnet,S0 load,J03WPY,0.01,640,0.5936,2.9078,0.4658,0.5052
+elasticnet,S0 load,J03WQQ,0.0001,669,0.5794,2.5561,0.471,0.5388
+elasticnet,S0 load,J03WR9,0.0001,682,0.5707,2.5718,0.4674,0.5448
+hazard,S0 load,J03WMX,1.0,680,0.5138,1.95,0.4687,0.5214
+"hazard, tuned rule",S0 load,J03WMX,C 1.0; first switch at 1.5,680,0.5549,2.2471,0.4687,0.5214
+hazard,S0 load,J03WOH,1.0,569,0.5043,1.5712,0.4708,0.5439
+"hazard, tuned rule",S0 load,J03WOH,C 1.0; first switch at 1.5,569,0.5639,1.7557,0.4708,0.5439
+hazard,S0 load,J03WOY,0.1,602,0.5073,1.7525,0.473,0.5258
+"hazard, tuned rule",S0 load,J03WOY,C 0.1; first switch at 1.5,602,0.5566,1.9651,0.473,0.5258
+hazard,S0 load,J03WPY,1.0,640,0.5026,1.5375,0.4695,0.5058
+"hazard, tuned rule",S0 load,J03WPY,C 1.0; first switch at 1.5,640,0.5612,1.6312,0.4695,0.5058
+hazard,S0 load,J03WQQ,1.0,669,0.5072,1.6069,0.4724,0.5217
+"hazard, tuned rule",S0 load,J03WQQ,C 1.0; first switch at 1.5,669,0.5622,1.6383,0.4724,0.5217
+hazard,S0 load,J03WR9,1.0,682,0.4984,1.6026,0.4709,0.5331
+"hazard, tuned rule",S0 load,J03WR9,C 1.0; first switch at 1.5,682,0.5659,1.5264,0.4709,0.5331
+ols,S1 + state,J03WMX,,680,0.5821,3.3897,0.4667,0.5666
+ols,S1 + state,J03WOH,,569,0.5897,2.8717,0.4685,0.5614
+ols,S1 + state,J03WOY,,602,0.5456,2.8488,0.4788,0.5377
+ols,S1 + state,J03WPY,,640,0.6004,2.7766,0.4628,0.5772
+ols,S1 + state,J03WQQ,,669,0.5804,2.4454,0.4713,0.5631
+ols,S1 + state,J03WR9,,682,0.596,2.217,0.4666,0.5713
+ridge,S1 + state,J03WMX,1000.0,680,0.5853,3.4721,0.4662,0.5771
+"ridge, tuned rule",S1 + state,J03WMX,"alpha 1000.0; threshold 0.55, margin 0.0",680,0.577,2.8206,0.4662,0.5771
+ridge,S1 + state,J03WOH,1000.0,569,0.5826,2.9104,0.4691,0.5541
+"ridge, tuned rule",S1 + state,J03WOH,"alpha 1000.0; threshold 0.55, margin 0.0",569,0.5814,2.2478,0.4691,0.5541
+ridge,S1 + state,J03WOY,1000.0,602,0.5482,2.8555,0.4772,0.537
+"ridge, tuned rule",S1 + state,J03WOY,"alpha 1000.0; threshold 0.55, margin 0.0",602,0.5471,2.5548,0.4772,0.537
+ridge,S1 + state,J03WPY,1000.0,640,0.6007,2.9016,0.4632,0.5765
+"ridge, tuned rule",S1 + state,J03WPY,"alpha 1000.0; threshold 0.55, margin 0.0",640,0.5881,2.4766,0.4632,0.5765
+ridge,S1 + state,J03WQQ,1000.0,669,0.5805,2.4738,0.4706,0.5643
+"ridge, tuned rule",S1 + state,J03WQQ,"alpha 1000.0; threshold 0.55, margin 0.0",669,0.5596,2.2332,0.4706,0.5643
+ridge,S1 + state,J03WR9,1000.0,682,0.5978,2.3314,0.466,0.5728
+"ridge, tuned rule",S1 + state,J03WR9,"alpha 1000.0; threshold 0.55, margin 0.0",682,0.565,1.9868,0.466,0.5728
+lasso,S1 + state,J03WMX,0.01,680,0.5866,3.4147,0.466,0.5969
+lasso,S1 + state,J03WOH,0.01,569,0.5742,3.188,0.4698,0.5532
+lasso,S1 + state,J03WOY,0.01,602,0.5472,2.9269,0.4773,0.5289
+lasso,S1 + state,J03WPY,0.01,640,0.5944,2.75,0.464,0.579
+lasso,S1 + state,J03WQQ,0.01,669,0.5862,2.5874,0.4703,0.5653
+lasso,S1 + state,J03WR9,0.01,682,0.6052,2.5601,0.4658,0.5635
+elasticnet,S1 + state,J03WMX,0.01,680,0.5867,3.4088,0.466,0.5901
+elasticnet,S1 + state,J03WOH,0.01,569,0.581,2.9912,0.4695,0.5557
+elasticnet,S1 + state,J03WOY,0.01,602,0.547,2.7757,0.4777,0.533
+elasticnet,S1 + state,J03WPY,0.01,640,0.5982,2.7219,0.4632,0.5775
+elasticnet,S1 + state,J03WQQ,0.01,669,0.5816,2.5052,0.4706,0.5636
+elasticnet,S1 + state,J03WR9,0.01,682,0.5997,2.3548,0.466,0.5661
+hazard,S1 + state,J03WMX,1.0,680,0.5157,1.9485,0.4682,0.5841
+"hazard, tuned rule",S1 + state,J03WMX,C 1.0; first switch at 1.5,680,0.5561,2.2456,0.4682,0.5841
+hazard,S1 + state,J03WOH,0.1,569,0.5063,1.5712,0.4708,0.5497
+"hazard, tuned rule",S1 + state,J03WOH,C 0.1; first switch at 1.5,569,0.5649,1.7557,0.4708,0.5497
+hazard,S1 + state,J03WOY,0.1,602,0.5058,1.7525,0.4735,0.5512
+"hazard, tuned rule",S1 + state,J03WOY,C 0.1; first switch at 1.5,602,0.5599,1.9651,0.4735,0.5512
+hazard,S1 + state,J03WPY,1.0,640,0.5033,1.5375,0.4691,0.5524
+"hazard, tuned rule",S1 + state,J03WPY,C 1.0; first switch at 1.5,640,0.5644,1.625,0.4691,0.5524
+hazard,S1 + state,J03WQQ,1.0,669,0.5092,1.6069,0.4723,0.555
+"hazard, tuned rule",S1 + state,J03WQQ,C 1.0; first switch at 1.5,669,0.562,1.6383,0.4723,0.555
+hazard,S1 + state,J03WR9,1.0,682,0.5017,1.6026,0.4701,0.5873
+"hazard, tuned rule",S1 + state,J03WR9,C 1.0; first switch at 1.5,682,0.5659,1.5264,0.4701,0.5873
+ols,S2 + zone & control,J03WMX,,680,0.5901,3.3147,0.4603,0.7897
+ols,S2 + zone & control,J03WOH,,569,0.6004,2.7698,0.4606,0.7759
+ols,S2 + zone & control,J03WOY,,602,0.5925,2.8189,0.4642,0.8039
+ols,S2 + zone & control,J03WPY,,640,0.6158,2.7234,0.4558,0.7748
+ols,S2 + zone & control,J03WQQ,,669,0.5906,2.571,0.4662,0.7596
+ols,S2 + zone & control,J03WR9,,682,0.6322,2.3035,0.4529,0.8094
+ridge,S2 + zone & control,J03WMX,10.0,680,0.5904,3.3221,0.4603,0.7896
+"ridge, tuned rule",S2 + zone & control,J03WMX,"alpha 10.0; threshold 0.55, margin 0.0",680,0.5814,2.9544,0.4603,0.7896
+ridge,S2 + zone & control,J03WOH,10.0,569,0.6002,2.7557,0.4605,0.7759
+"ridge, tuned rule",S2 + zone & control,J03WOH,"alpha 10.0; threshold 0.55, margin 0.0",569,0.5999,2.5413,0.4605,0.7759
+ridge,S2 + zone & control,J03WOY,100.0,602,0.5907,2.8223,0.4646,0.8029
+"ridge, tuned rule",S2 + zone & control,J03WOY,"alpha 100.0; threshold 0.55, margin 0.0",602,0.5949,2.6146,0.4646,0.8029
+ridge,S2 + zone & control,J03WPY,10.0,640,0.6161,2.7375,0.4558,0.7751
+"ridge, tuned rule",S2 + zone & control,J03WPY,"alpha 10.0; threshold 0.55, margin 0.0",640,0.6066,2.5219,0.4558,0.7751
+ridge,S2 + zone & control,J03WQQ,100.0,669,0.59,2.5665,0.4657,0.7573
+"ridge, tuned rule",S2 + zone & control,J03WQQ,"alpha 100.0; threshold 0.55, margin 0.0",669,0.581,2.2735,0.4657,0.7573
+ridge,S2 + zone & control,J03WR9,100.0,682,0.6333,2.305,0.4534,0.8079
+"ridge, tuned rule",S2 + zone & control,J03WR9,"alpha 100.0; threshold 0.55, margin 0.0",682,0.6054,2.0117,0.4534,0.8079
+lasso,S2 + zone & control,J03WMX,0.001,680,0.5894,3.3574,0.4602,0.7914
+lasso,S2 + zone & control,J03WOH,0.001,569,0.5977,2.7627,0.4608,0.7757
+lasso,S2 + zone & control,J03WOY,0.001,602,0.5915,2.804,0.4641,0.8043
+lasso,S2 + zone & control,J03WPY,0.001,640,0.6169,2.7641,0.4557,0.7752
+lasso,S2 + zone & control,J03WQQ,0.001,669,0.5897,2.565,0.4659,0.7596
+lasso,S2 + zone & control,J03WR9,0.001,682,0.6323,2.3094,0.4529,0.8096
+elasticnet,S2 + zone & control,J03WMX,0.001,680,0.5901,3.3529,0.4602,0.7905
+elasticnet,S2 + zone & control,J03WOH,0.01,569,0.5927,2.8506,0.4617,0.7741
+elasticnet,S2 + zone & control,J03WOY,0.01,602,0.5867,2.7359,0.4643,0.8039
+elasticnet,S2 + zone & control,J03WPY,0.01,640,0.6194,2.6594,0.4559,0.7761
+elasticnet,S2 + zone & control,J03WQQ,0.01,669,0.5894,2.5277,0.465,0.7572
+elasticnet,S2 + zone & control,J03WR9,0.01,682,0.6349,2.3856,0.4535,0.8085
+hazard,S2 + zone & control,J03WMX,0.1,680,0.5278,1.9559,0.4622,0.7989
+"hazard, tuned rule",S2 + zone & control,J03WMX,C 0.1; first switch at 1.5,680,0.5662,2.2294,0.4622,0.7989
+hazard,S2 + zone & control,J03WOH,0.1,569,0.5188,1.5835,0.4656,0.7733
+"hazard, tuned rule",S2 + zone & control,J03WOH,C 0.1; first switch at 1.5,569,0.572,1.7469,0.4656,0.7733
+hazard,S2 + zone & control,J03WOY,0.1,602,0.5132,1.7674,0.4669,0.8033
+"hazard, tuned rule",S2 + zone & control,J03WOY,C 0.1; first switch at 1.5,602,0.5726,1.9601,0.4669,0.8033
+hazard,S2 + zone & control,J03WPY,1.0,640,0.5145,1.5391,0.464,0.763
+"hazard, tuned rule",S2 + zone & control,J03WPY,C 1.0; first switch at 1.5,640,0.5702,1.6172,0.464,0.763
+hazard,S2 + zone & control,J03WQQ,0.1,669,0.5242,1.6308,0.4676,0.7479
+"hazard, tuned rule",S2 + zone & control,J03WQQ,C 0.1; first switch at 1.5,669,0.5661,1.6233,0.4676,0.7479
+hazard,S2 + zone & control,J03WR9,0.1,682,0.5137,1.6246,0.4632,0.8113
+"hazard, tuned rule",S2 + zone & control,J03WR9,C 0.1; first switch at 1.5,682,0.5791,1.5425,0.4632,0.8113
+ols,S3 + proximity & pressing,J03WMX,,680,0.5932,3.2044,0.4593,0.8117
+ols,S3 + proximity & pressing,J03WOH,,569,0.5956,2.7909,0.4594,0.7864
+ols,S3 + proximity & pressing,J03WOY,,602,0.5857,2.7907,0.4641,0.8075
+ols,S3 + proximity & pressing,J03WPY,,640,0.6141,2.6656,0.4543,0.7948
+ols,S3 + proximity & pressing,J03WQQ,,669,0.5884,2.4679,0.4646,0.769
+ols,S3 + proximity & pressing,J03WR9,,682,0.6247,2.2639,0.4513,0.8195
+ridge,S3 + proximity & pressing,J03WMX,100.0,680,0.592,3.1809,0.4594,0.8106
+"ridge, tuned rule",S3 + proximity & pressing,J03WMX,"alpha 100.0; threshold 0.55, margin 0.0",680,0.5874,3.0471,0.4594,0.8106
+ridge,S3 + proximity & pressing,J03WOH,100.0,569,0.5954,2.7434,0.4593,0.7868
+"ridge, tuned rule",S3 + proximity & pressing,J03WOH,"alpha 100.0; threshold 0.55, margin 0.0",569,0.6065,2.4675,0.4593,0.7868
+ridge,S3 + proximity & pressing,J03WOY,100.0,602,0.5852,2.8073,0.4644,0.8054
+"ridge, tuned rule",S3 + proximity & pressing,J03WOY,"alpha 100.0; threshold 0.55, margin 0.0",602,0.5844,2.5581,0.4644,0.8054
+ridge,S3 + proximity & pressing,J03WPY,100.0,640,0.6139,2.6703,0.4541,0.7944
+"ridge, tuned rule",S3 + proximity & pressing,J03WPY,"alpha 100.0; threshold 0.55, margin 0.0",640,0.6033,2.3797,0.4541,0.7944
+ridge,S3 + proximity & pressing,J03WQQ,100.0,669,0.589,2.4873,0.4641,0.7687
+"ridge, tuned rule",S3 + proximity & pressing,J03WQQ,"alpha 100.0; threshold 0.55, margin 0.0",669,0.5872,2.1779,0.4641,0.7687
+ridge,S3 + proximity & pressing,J03WR9,100.0,682,0.6234,2.2757,0.4516,0.8186
+"ridge, tuned rule",S3 + proximity & pressing,J03WR9,"alpha 100.0; threshold 0.55, margin 0.0",682,0.6111,1.9941,0.4516,0.8186
+lasso,S3 + proximity & pressing,J03WMX,0.001,680,0.5924,3.25,0.4591,0.8125
+lasso,S3 + proximity & pressing,J03WOH,0.001,569,0.5935,2.7909,0.4597,0.7864
+lasso,S3 + proximity & pressing,J03WOY,0.01,602,0.572,2.8522,0.4653,0.8008
+lasso,S3 + proximity & pressing,J03WPY,0.001,640,0.614,2.6781,0.4542,0.795
+lasso,S3 + proximity & pressing,J03WQQ,0.001,669,0.59,2.4738,0.4642,0.7687
+lasso,S3 + proximity & pressing,J03WR9,0.001,682,0.6241,2.2757,0.4513,0.8202
+elasticnet,S3 + proximity & pressing,J03WMX,0.01,680,0.5945,3.2426,0.4585,0.8139
+elasticnet,S3 + proximity & pressing,J03WOH,0.01,569,0.5927,2.8664,0.4606,0.7859
+elasticnet,S3 + proximity & pressing,J03WOY,0.01,602,0.5802,2.7542,0.4644,0.8048
+elasticnet,S3 + proximity & pressing,J03WPY,0.01,640,0.615,2.7031,0.4544,0.7927
+elasticnet,S3 + proximity & pressing,J03WQQ,0.01,669,0.5922,2.4783,0.4632,0.7676
+elasticnet,S3 + proximity & pressing,J03WR9,0.01,682,0.6228,2.3695,0.4517,0.8201
+hazard,S3 + proximity & pressing,J03WMX,1.0,680,0.5298,1.9632,0.4617,0.8181
+"hazard, tuned rule",S3 + proximity & pressing,J03WMX,C 1.0; first switch at 1.5,680,0.566,2.2309,0.4617,0.8181
+hazard,S3 + proximity & pressing,J03WOH,0.1,569,0.5216,1.5712,0.465,0.7866
+"hazard, tuned rule",S3 + proximity & pressing,J03WOH,C 0.1; first switch at 1.5,569,0.572,1.7276,0.465,0.7866
+hazard,S3 + proximity & pressing,J03WOY,0.1,602,0.5176,1.7724,0.4664,0.8101
+"hazard, tuned rule",S3 + proximity & pressing,J03WOY,C 0.1; first switch at 1.5,602,0.5708,1.9817,0.4664,0.8101
+hazard,S3 + proximity & pressing,J03WPY,0.1,640,0.5173,1.5422,0.4633,0.7857
+"hazard, tuned rule",S3 + proximity & pressing,J03WPY,C 0.1; first switch at 1.5,640,0.5698,1.6016,0.4633,0.7857
+hazard,S3 + proximity & pressing,J03WQQ,0.1,669,0.5266,1.6353,0.4668,0.7562
+"hazard, tuned rule",S3 + proximity & pressing,J03WQQ,C 0.1; first switch at 1.5,669,0.5661,1.6308,0.4668,0.7562
+hazard,S3 + proximity & pressing,J03WR9,0.1,682,0.5168,1.6452,0.4622,0.8239
+"hazard, tuned rule",S3 + proximity & pressing,J03WR9,C 0.1; first switch at 1.0,682,0.5503,1.5147,0.4622,0.8239
+ols,S4 + support area,J03WMX,,680,0.5963,3.2132,0.4589,0.8146
+ols,S4 + support area,J03WOH,,569,0.6018,2.8489,0.4598,0.7857
+ols,S4 + support area,J03WOY,,602,0.5902,2.8588,0.4638,0.8125
+ols,S4 + support area,J03WPY,,640,0.6165,2.6922,0.453,0.8034
+ols,S4 + support area,J03WQQ,,669,0.5922,2.438,0.4642,0.7708
+ols,S4 + support area,J03WR9,,682,0.6199,2.3886,0.4511,0.8222
+ridge,S4 + support area,J03WMX,100.0,680,0.5963,3.1868,0.4588,0.8146
+"ridge, tuned rule",S4 + support area,J03WMX,"alpha 100.0; threshold 0.55, margin 0.0",680,0.5915,2.9382,0.4588,0.8146
+ridge,S4 + support area,J03WOH,100.0,569,0.6026,2.7786,0.4599,0.7852
+"ridge, tuned rule",S4 + support area,J03WOH,"alpha 100.0; threshold 0.55, margin 0.0",569,0.6049,2.522,0.4599,0.7852
+ridge,S4 + support area,J03WOY,100.0,602,0.5891,2.8488,0.464,0.8108
+"ridge, tuned rule",S4 + support area,J03WOY,"alpha 100.0; threshold 0.55, margin 0.0",602,0.5839,2.5199,0.464,0.8108
+ridge,S4 + support area,J03WPY,100.0,640,0.6161,2.6906,0.4527,0.8052
+"ridge, tuned rule",S4 + support area,J03WPY,"alpha 100.0; threshold 0.55, margin 0.0",640,0.6071,2.4359,0.4527,0.8052
+ridge,S4 + support area,J03WQQ,100.0,669,0.592,2.5277,0.4637,0.7703
+"ridge, tuned rule",S4 + support area,J03WQQ,"alpha 100.0; threshold 0.55, margin 0.0",669,0.5891,2.2167,0.4637,0.7703
+ridge,S4 + support area,J03WR9,100.0,682,0.6195,2.3622,0.4513,0.8218
+"ridge, tuned rule",S4 + support area,J03WR9,"alpha 100.0; threshold 0.55, margin 0.0",682,0.6102,2.0279,0.4513,0.8218
+lasso,S4 + support area,J03WMX,0.001,680,0.5979,3.1985,0.4586,0.8159
+lasso,S4 + support area,J03WOH,0.001,569,0.6004,2.7873,0.4601,0.7857
+lasso,S4 + support area,J03WOY,0.01,602,0.5775,2.9352,0.465,0.8057
+lasso,S4 + support area,J03WPY,0.001,640,0.6172,2.6719,0.4529,0.8035
+lasso,S4 + support area,J03WQQ,0.001,669,0.5936,2.4903,0.4638,0.7702
+lasso,S4 + support area,J03WR9,0.001,682,0.619,2.3827,0.4511,0.8227
+elasticnet,S4 + support area,J03WMX,0.01,680,0.5999,3.1721,0.4579,0.8177
+elasticnet,S4 + support area,J03WOH,0.01,569,0.5953,2.8858,0.4611,0.7848
+elasticnet,S4 + support area,J03WOY,0.01,602,0.5839,2.8771,0.4641,0.8098
+elasticnet,S4 + support area,J03WPY,0.01,640,0.6162,2.7562,0.4532,0.803
+elasticnet,S4 + support area,J03WQQ,0.01,669,0.5959,2.5321,0.4627,0.7688
+elasticnet,S4 + support area,J03WR9,0.01,682,0.6197,2.2918,0.4514,0.8235
+hazard,S4 + support area,J03WMX,0.1,680,0.5278,1.9691,0.4614,0.8219
+"hazard, tuned rule",S4 + support area,J03WMX,C 0.1; first switch at 1.0,680,0.5581,2.1015,0.4614,0.8219
+hazard,S4 + support area,J03WOH,0.1,569,0.5208,1.58,0.4651,0.7813
+"hazard, tuned rule",S4 + support area,J03WOH,C 0.1; first switch at 1.0,569,0.5542,1.6257,0.4651,0.7813
+hazard,S4 + support area,J03WOY,1.0,602,0.5171,1.7674,0.4659,0.8131
+"hazard, tuned rule",S4 + support area,J03WOY,C 1.0; first switch at 1.0,602,0.5577,1.8488,0.4659,0.8131
+hazard,S4 + support area,J03WPY,0.1,640,0.5225,1.5406,0.4622,0.7984
+"hazard, tuned rule",S4 + support area,J03WPY,C 0.1; first switch at 1.5,640,0.5674,1.6062,0.4622,0.7984
+hazard,S4 + support area,J03WQQ,0.1,669,0.5265,1.6353,0.4665,0.7571
+"hazard, tuned rule",S4 + support area,J03WQQ,C 0.1; first switch at 1.5,669,0.5675,1.6218,0.4665,0.7571
+hazard,S4 + support area,J03WR9,1.0,682,0.5155,1.6349,0.4615,0.8257
+"hazard, tuned rule",S4 + support area,J03WR9,C 1.0; first switch at 1.0,682,0.5502,1.5,0.4615,0.8257
+ols,S5 + ball movement,J03WMX,,680,0.5961,3.1338,0.4571,0.8227
+ols,S5 + ball movement,J03WOH,,569,0.6012,2.8594,0.4596,0.7864
+ols,S5 + ball movement,J03WOY,,602,0.5928,2.6894,0.463,0.8137
+ols,S5 + ball movement,J03WPY,,640,0.6152,2.5938,0.4517,0.8156
+ols,S5 + ball movement,J03WQQ,,669,0.5927,2.4021,0.4636,0.774
+ols,S5 + ball movement,J03WR9,,682,0.6189,2.346,0.4507,0.8251
+ridge,S5 + ball movement,J03WMX,100.0,680,0.5966,3.1515,0.457,0.8236
+"ridge, tuned rule",S5 + ball movement,J03WMX,"alpha 100.0; threshold 0.55, margin 0.0",680,0.5933,2.9147,0.457,0.8236
+ridge,S5 + ball movement,J03WOH,100.0,569,0.6032,2.8137,0.4596,0.7843
+"ridge, tuned rule",S5 + ball movement,J03WOH,"alpha 100.0; threshold 0.55, margin 0.0",569,0.5954,2.5993,0.4596,0.7843
+ridge,S5 + ball movement,J03WOY,100.0,602,0.5915,2.696,0.4631,0.8111
+"ridge, tuned rule",S5 + ball movement,J03WOY,"alpha 100.0; threshold 0.55, margin 0.0",602,0.5868,2.4701,0.4631,0.8111
+ridge,S5 + ball movement,J03WPY,100.0,640,0.6162,2.6203,0.4514,0.8176
+"ridge, tuned rule",S5 + ball movement,J03WPY,"alpha 100.0; threshold 0.55, margin 0.0",640,0.6121,2.4391,0.4514,0.8176
+ridge,S5 + ball movement,J03WQQ,100.0,669,0.5916,2.3662,0.463,0.7734
+"ridge, tuned rule",S5 + ball movement,J03WQQ,"alpha 100.0; threshold 0.55, margin 0.0",669,0.5843,2.2616,0.463,0.7734
+ridge,S5 + ball movement,J03WR9,100.0,682,0.6191,2.3255,0.4507,0.825
+"ridge, tuned rule",S5 + ball movement,J03WR9,"alpha 100.0; threshold 0.55, margin 0.0",682,0.6091,2.1085,0.4507,0.825
+lasso,S5 + ball movement,J03WMX,0.001,680,0.597,3.1353,0.4569,0.8237
+lasso,S5 + ball movement,J03WOH,0.01,569,0.5937,2.8735,0.4612,0.7857
+lasso,S5 + ball movement,J03WOY,0.01,602,0.5829,2.8372,0.4643,0.8096
+lasso,S5 + ball movement,J03WPY,0.01,640,0.6162,2.7484,0.4531,0.8127
+lasso,S5 + ball movement,J03WQQ,0.001,669,0.5927,2.3857,0.463,0.7747
+lasso,S5 + ball movement,J03WR9,0.001,682,0.6186,2.3328,0.4506,0.8264
+elasticnet,S5 + ball movement,J03WMX,0.01,680,0.5999,3.1985,0.4564,0.8267
+elasticnet,S5 + ball movement,J03WOH,0.01,569,0.6001,2.8541,0.4605,0.7865
+elasticnet,S5 + ball movement,J03WOY,0.01,602,0.5868,2.7458,0.4633,0.8121
+elasticnet,S5 + ball movement,J03WPY,0.01,640,0.6172,2.6562,0.4519,0.8144
+elasticnet,S5 + ball movement,J03WQQ,0.01,669,0.5954,2.4604,0.4615,0.7753
+elasticnet,S5 + ball movement,J03WR9,0.01,682,0.6189,2.3387,0.4505,0.8279
+hazard,S5 + ball movement,J03WMX,0.1,680,0.5301,1.9632,0.4614,0.8135
+"hazard, tuned rule",S5 + ball movement,J03WMX,C 0.1; first switch at 1.0,680,0.5577,2.1015,0.4614,0.8135
+hazard,S5 + ball movement,J03WOH,0.1,569,0.5145,1.5888,0.465,0.7798
+"hazard, tuned rule",S5 + ball movement,J03WOH,C 0.1; first switch at 1.0,569,0.5539,1.6186,0.465,0.7798
+hazard,S5 + ball movement,J03WOY,1.0,602,0.5194,1.7724,0.4658,0.8203
+"hazard, tuned rule",S5 + ball movement,J03WOY,C 1.0; first switch at 1.0,602,0.5583,1.8372,0.4658,0.8203
+hazard,S5 + ball movement,J03WPY,1.0,640,0.5241,1.5406,0.4621,0.8018
+"hazard, tuned rule",S5 + ball movement,J03WPY,C 1.0; first switch at 1.5,640,0.5664,1.6312,0.4621,0.8018
+hazard,S5 + ball movement,J03WQQ,1.0,669,0.5249,1.6652,0.4661,0.7658
+"hazard, tuned rule",S5 + ball movement,J03WQQ,C 1.0; first switch at 1.0,669,0.5625,1.6383,0.4661,0.7658
+hazard,S5 + ball movement,J03WR9,0.1,682,0.5172,1.6334,0.4609,0.8353
+"hazard, tuned rule",S5 + ball movement,J03WR9,C 0.1; first switch at 1.0,682,0.5545,1.4985,0.4609,0.8353
+"hazard, trees",S5 + ball movement,J03WMX,,680,0.5237,1.9941,0.4619,0.7895
+"hazard, trees, tuned rule",S5 + ball movement,J03WMX,first switch at 1.0,680,0.5541,2.1559,0.4619,0.7895
+"hazard, trees",S5 + ball movement,J03WOH,,569,0.5233,1.6063,0.4648,0.7775
+"hazard, trees, tuned rule",S5 + ball movement,J03WOH,first switch at 1.0,569,0.5613,1.6169,0.4648,0.7775
+"hazard, trees",S5 + ball movement,J03WOY,,602,0.5299,1.7458,0.466,0.7943
+"hazard, trees, tuned rule",S5 + ball movement,J03WOY,first switch at 1.0,602,0.5568,1.8123,0.466,0.7943
+"hazard, trees",S5 + ball movement,J03WPY,,640,0.5226,1.6047,0.4616,0.8174
+"hazard, trees, tuned rule",S5 + ball movement,J03WPY,first switch at 1.0,640,0.5596,1.5844,0.4616,0.8174
+"hazard, trees",S5 + ball movement,J03WQQ,,669,0.5311,1.6607,0.4644,0.7805
+"hazard, trees, tuned rule",S5 + ball movement,J03WQQ,first switch at 1.0,669,0.5532,1.6069,0.4644,0.7805
+"hazard, trees",S5 + ball movement,J03WR9,,682,0.5197,1.607,0.4588,0.8203
+"hazard, trees, tuned rule",S5 + ball movement,J03WR9,first switch at 1.0,682,0.5557,1.5674,0.4588,0.8203
+ols,full without load,J03WMX,,680,0.6003,3.1471,0.4567,0.8239
+ols,full without load,J03WOH,,569,0.5953,2.8699,0.4609,0.7826
+ols,full without load,J03WOY,,602,0.5918,2.6694,0.4631,0.8139
+ols,full without load,J03WPY,,640,0.6144,2.5734,0.4522,0.8152
+ols,full without load,J03WQQ,,669,0.5898,2.4215,0.4635,0.774
+ols,full without load,J03WR9,,682,0.6226,2.3534,0.4497,0.825
+ridge,full without load,J03WMX,100.0,680,0.6005,3.175,0.4568,0.8242
+"ridge, tuned rule",full without load,J03WMX,"alpha 100.0; threshold 0.55, margin 0.0",680,0.5934,2.8279,0.4568,0.8242
+ridge,full without load,J03WOH,100.0,569,0.5965,2.8524,0.4609,0.7808
+"ridge, tuned rule",full without load,J03WOH,"alpha 100.0; threshold 0.55, margin 0.0",569,0.5883,2.5641,0.4609,0.7808
+ridge,full without load,J03WOY,100.0,602,0.5914,2.6611,0.4632,0.811
+"ridge, tuned rule",full without load,J03WOY,"alpha 100.0; threshold 0.55, margin 0.0",602,0.5902,2.588,0.4632,0.811
+ridge,full without load,J03WPY,100.0,640,0.6158,2.5875,0.4519,0.8177
+"ridge, tuned rule",full without load,J03WPY,"alpha 100.0; threshold 0.55, margin 0.0",640,0.6057,2.3656,0.4519,0.8177
+ridge,full without load,J03WQQ,100.0,669,0.5902,2.4798,0.4629,0.7733
+"ridge, tuned rule",full without load,J03WQQ,"alpha 100.0; threshold 0.55, margin 0.0",669,0.5841,2.1629,0.4629,0.7733
+ridge,full without load,J03WR9,100.0,682,0.6229,2.3578,0.4498,0.8243
+"ridge, tuned rule",full without load,J03WR9,"alpha 100.0; threshold 0.55, margin 0.0",682,0.6108,2.1452,0.4498,0.8243
+lasso,full without load,J03WMX,0.001,680,0.6012,3.1618,0.4566,0.8244
+lasso,full without load,J03WOH,0.001,569,0.5956,2.8735,0.4608,0.7837
+lasso,full without load,J03WOY,0.01,602,0.5802,2.8621,0.4642,0.8096
+lasso,full without load,J03WPY,0.001,640,0.6154,2.5703,0.4521,0.815
+lasso,full without load,J03WQQ,0.001,669,0.5912,2.4499,0.4629,0.7749
+lasso,full without load,J03WR9,0.01,682,0.6267,2.3636,0.4508,0.8265
+elasticnet,full without load,J03WMX,0.01,680,0.6019,3.1971,0.4564,0.8265
+elasticnet,full without load,J03WOH,0.01,569,0.5971,2.8471,0.4608,0.786
+elasticnet,full without load,J03WOY,0.01,602,0.5862,2.8156,0.4633,0.8119
+elasticnet,full without load,J03WPY,0.01,640,0.6175,2.6312,0.4522,0.8145
+elasticnet,full without load,J03WQQ,0.01,669,0.5949,2.4963,0.4615,0.775
+elasticnet,full without load,J03WR9,0.01,682,0.6232,2.3548,0.4499,0.8273
+hazard,full without load,J03WMX,1.0,680,0.5312,1.9647,0.4614,0.8143
+"hazard, tuned rule",full without load,J03WMX,C 1.0; first switch at 1.0,680,0.5588,2.0956,0.4614,0.8143
+hazard,full without load,J03WOH,0.1,569,0.5147,1.5905,0.4651,0.7751
+"hazard, tuned rule",full without load,J03WOH,C 0.1; first switch at 1.0,569,0.5544,1.6239,0.4651,0.7751
+hazard,full without load,J03WOY,1.0,602,0.5201,1.7542,0.4659,0.8183
+"hazard, tuned rule",full without load,J03WOY,C 1.0; first switch at 1.0,602,0.5561,1.8372,0.4659,0.8183
+hazard,full without load,J03WPY,0.1,640,0.5235,1.5312,0.4618,0.8031
+"hazard, tuned rule",full without load,J03WPY,C 0.1; first switch at 1.5,640,0.5679,1.5969,0.4618,0.8031
+hazard,full without load,J03WQQ,0.1,669,0.5244,1.6652,0.4661,0.7652
+"hazard, tuned rule",full without load,J03WQQ,C 0.1; first switch at 1.5,669,0.5703,1.6577,0.4661,0.7652
+hazard,full without load,J03WR9,0.1,682,0.5175,1.6334,0.461,0.8339
+"hazard, tuned rule",full without load,J03WR9,C 0.1; first switch at 1.0,682,0.5543,1.4971,0.461,0.8339

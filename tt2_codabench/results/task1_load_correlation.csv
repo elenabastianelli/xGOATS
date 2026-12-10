@@ -1,0 +1,17 @@
+,effort_P,effort_D
+time_since_switch,-0.21,-0.23
+switches_40s,0.2,0.22
+switches_120s,0.12,0.13
+near_goalline,-0.07,-0.09
+poss_share_60s,-0.03,-0.08
+support_area,0.07,0.05
+control_P,0.04,-0.06
+ball_y_abs,0.06,0.05
+proximity_ratio,-0.05,-0.02
+ball_speed,-0.05,-0.05
+near_touchline,0.05,0.04
+ball_free,-0.05,-0.04
+ball_x,0.03,-0.04
+pressure_carrier,-0.02,-0.04
+out_soon,-0.04,-0.03
+poss_share_300s,-0.0,0.0

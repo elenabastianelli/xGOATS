@@ -1,0 +1,19 @@
+model,features,macro_f1,switch_mae,auc_loss_5s,task,mae_0_10s,mae_10_20s,mae_20_30s,mae_30_40s,mae_0_40s
+persistence,-,0.585,3.1523,,1,,,,,
+mean switches,-,0.5412,1.6723,,1,,,,,
+ridge,S0 load,0.5834,2.956,0.5148,1,,,,,
+ridge,full without load,0.6084,2.6827,0.8058,1,,,,,
+ridge,S5 + ball movement,0.6082,2.6583,0.8064,1,,,,,
+ridge,test matches where adding load helps (of 6),4.0,4.0,4.0,1,,,,,
+persistence,-,0.585,3.1523,,1,,,,,
+mean switches,-,0.5412,1.6723,,1,,,,,
+hazard,S0 load,0.5069,1.6728,0.5021,1,,,,,
+hazard,full without load,0.524,1.6931,0.8031,1,,,,,
+hazard,S5 + ball movement,0.5238,1.697,0.804,1,,,,,
+hazard,test matches where adding load helps (of 6),2.0,2.0,4.0,1,,,,,
+persistence,-,,,,2,7.2087,13.8955,16.6023,18.2723,13.9947
+mean home share,-,,,,2,14.501,15.1785,15.8485,16.3319,15.465
+ridge,S0 load,,,,2,7.2112,13.8991,16.597,18.2756,13.9957
+ridge,full without load,,,,2,4.8842,11.182,13.7787,15.19,11.2587
+ridge,S5 + ball movement,,,,2,4.8873,11.1951,13.7913,15.1957,11.2673
+ridge,test matches where adding load helps (of 6),,,,2,3.0,3.0,3.0,3.0,3.0

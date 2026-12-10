@@ -1,0 +1,6 @@
+data_codabench/
+outputs/
+__pycache__/
+*.log
+*.zip
+.DS_Store

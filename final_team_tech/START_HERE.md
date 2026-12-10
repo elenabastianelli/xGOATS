@@ -1,0 +1,199 @@
+# xGOATs final Team Tech: start here
+
+**You don't need to open any Python file.** This page explains what we did, the results, and how to run the final
+models with **one command**.
+
+> **Good to know before you start**
+> - **The run is a check, not a score.** `run_final.py` uses the public match, which is one of our 6 training
+>   matches. Its scores only show that everything runs; they aren't a fair score. The fair results are in section 2.
+> - **Anyone can retrain.** The scripts find the files that are not in git (match data, starting kit, public data)
+>   through `paths.py`: put the folders next to the repository folder, or set environment variables. Run
+>   `python paths.py` to see what is found. Details in section 5, "Where is the match data?".
+> - **The Codabench test leaderboard is not a fair test of these weights.** It scores J03WPY, one of our 6 training
+>   matches. For a fair upload there, train without it: `python harness/train_final.py --exclude J03WPY`.
+> - **Task 3 (shots and fouls, optional): official baseline, not developed.** We always answer "no shot, no foul".
+
+## 1. What we did, in 5 lines
+
+1. We took our **Team Tech 2 models** and moved them to the **Codabench rules**: only NumPy, the official data
+   format, and the official forecast windows (40 s with the ball in play before and after each cutoff).
+2. We checked that our data is **identical** to the official public data and that our models **never use the future**.
+3. **Task 1 (possession):** we tested the ideas from our plan (tuning, other models, lagged variables). Final model:
+   **logistic regression, one per second: load first, then the other TT2 variables + 3 lagged variables**.
+4. **Task 2 (pitch control):** final model: **the TT2 Ridge WITH load** (load first; step S5 of the TT2 table), with a
+   smooth line between the 40 one-second forecasts.
+5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). Not developed.
+
+**Load first (staff feedback):** both final models list the physical load as their first variables, and section 2
+shows what load does alone and what each other group adds after it.
+
+## 2. Results
+
+All numbers come from the **6 matches, each one left out once** (train on 5, test on the 6th), on the official
+windows. That's the fair test.
+
+### Task 1, possession
+
+![Task 1 results](figures/task1_results.png)
+
+| Model | Macro F1 ↑ | Switch-count error ↓ |
+|---|---|---|
+| Persistence (baseline: "the ball stays with the same team") | 0.685 | 2.84 |
+| Mean switches (baseline: always predict the average number of changes) | 0.542 | **1.96** |
+| Staff baseline (from the starting kit) | 0.599 | 2.33 |
+| TT2 model (Ridge, WITH load) | **0.686** | 2.60 |
+| **FINAL model** (logistic + 3 lagged variables, WITH load) | **0.686** | 2.46 |
+
+**In words:** the final model keeps the best F1 and counts possession changes better than TT2 (2.46 vs 2.60).
+
+### Task 2, pitch control (error in percentage points, lower = better)
+
+![Task 2 results](figures/task2_results.png)
+
+| Model | 0–10 s | 10–20 s | 20–30 s | 30–40 s |
+|---|---|---|---|---|
+| Persistence (baseline: control stays as now) | 5.13 | 9.69 | 11.56 | 13.30 |
+| Staff baseline (from the starting kit) | 5.14 | 9.98 | 12.39 | 13.18 |
+| TT2 model (Ridge, WITH load) | 3.96 | 8.32 | 10.14 | 11.72 |
+| **FINAL model** (TT2 Ridge WITH load, smooth output) | **3.94** | **8.32** | **10.14** | **11.72** |
+| Check only: final model WITHOUT load | 3.92 | 8.24 | 9.87 | 11.53 |
+
+**In words:** the final model beats both baselines in every time band. It is the TT2 model with a smooth output
+(0–10 s: 3.96 → 3.94). Without load it would be a little better (0–40 s: 8.39 vs 8.53); we keep load because the
+course asks what effort buys (see "Physical load" below).
+
+### Load first: load alone, then the other groups one at a time
+
+![Load first](figures/load_first.png)
+
+Same final models, same windows and tests; each step adds one group of variables
+(`python harness/load_first.py`).
+
+| Step | Task 1: macro F1 ↑ | Task 1: switch error ↓ | Task 2: error 0–40 s ↓ |
+|---|---|---|---|
+| Persistence (baseline) | 0.685 | 2.84 | 9.92 |
+| **S0 load only** | 0.682 | 2.81 | 10.15 |
+| S1 + state (possession history; Task 2 also current control) | 0.685 | 2.60 | 8.76 |
+| S2 + zone & control | 0.689 | 2.56 | 8.71 |
+| S3 + proximity & pressing | 0.687 | 2.52 | 8.69 |
+| S4 + support area | 0.687 | 2.50 | 8.70 |
+| S5 + ball movement (= **final Task 2 model**) | 0.685 | 2.48 | **8.53** |
+| S6 + lagged variables (= **final Task 1 model**; Task 1 only) | **0.686** | **2.46** | – |
+| Check only: final model WITHOUT load | 0.683 | 2.53 | 8.39 |
+
+**In words:** load alone predicts about as well as "nothing changes" (persistence): it does not say on its own who
+will have the ball or the space. Once the game state is known, load adds a little in Task 1 (switch error 2.53 →
+2.46, better in 6 of 6 matches) and costs a little in Task 2 (8.39 → 8.53, better in 1 of 6 matches).
+
+### Physical load (the TA's feedback)
+
+![Load with and without](figures/load_with_without.png)
+
+- **Task 1:** load helps a little (switch error 2.46 WITH vs 2.53 WITHOUT, better in 6 of 6 matches) → **kept**.
+- **Task 2:** load makes it slightly worse (8.53 WITH vs 8.39 WITHOUT, over 0–40 s; WITH is better in 1 of 6
+  matches) → **kept anyway** (team decision, 10 Dec evening). The course's Task 2 question is how much future control
+  effort "buys", so the submitted model must contain load to answer it; the cost is 0.14 percentage points.
+- Load is only weakly related to the other variables. This is **prediction, not cause and effect**: "load doesn't
+  help predict" doesn't mean "effort doesn't matter".
+
+## 3. Problems and limitations (please read)
+
+| # | Problem |
+|---|---|
+| 1 | **Task 1: no model clearly beats persistence on F1** (0.686 vs 0.685). Possession changes are very hard to foresee |
+| 2 | **Task 1: the best switch count is still a baseline** (mean switches 1.96). No model wins both measures |
+| 3 | **Task 1: the models predict too few changes** ("no change" in 74 % of windows for TT2; real: 18 %) |
+| 4 | **Task 2: after about 20 s, the extra variables barely help**; forecasts get close to a simple model |
+| 5 | **Only 6 matches, 5 with the same home team.** Results may not transfer fully to the hidden Codabench match |
+| 6 | **Task 1: the penalty was chosen at the edge of the tested range.** Only C = 0.01, 0.1 and 1 were tried, and the strongest penalty (0.01) won, so an even stronger one may be better. Not tested yet |
+| 7 | **Task 2 keeps load although it costs 0.14 points** (see "Physical load") |
+| 8 | **The Codabench test leaderboard scores J03WPY, a training match.** With `final_weights.npz` its score there is in-sample. Trained without J03WPY, the final models score on J03WPY: F1 0.613, switch error 2.61, control 4.28 / 8.79 / 9.90 / 11.50 (persistence there: 0.642 / 3.28 / 5.59 / 9.53 / 10.63 / 13.66) |
+
+## 4. Run it yourself (one command, about 2 minutes)
+
+You need:
+- **Python 3.11** with **numpy 2.2.6** and **PyYAML 6.0.3**: the starting kit's `requirements.txt`, the same setup
+  as the course video;
+- the course's **`starting_kit_v2`** folder and the **`public_data`** folder, both from the Codabench page.
+
+Then, from this folder:
+
+```bash
+python run_final.py --kit PATH/TO/starting_kit_v2 --data PATH/TO/public_data
+```
+
+(If both folders sit next to the repository folder, or you set the variables in `paths.py`, `python run_final.py`
+is enough.)
+
+**What it does:** it runs our final models on the public match with the starting kit, exactly as Codabench does, and
+prints the scores. It trains nothing and changes no file.
+
+**What you should see** (the end of the output):
+
+```
+  Task 1, possession
+    Macro F1 ................................ 0.678   (higher = better)
+    Switch-count error ...................... 2.88    (lower = better)
+  Task 2, pitch control: error in percentage points (lower = better)
+    0-10 s 3.93 | 10-20 s 7.71 | 20-30 s 8.32 | 30-40 s 8.61
+```
+
+**Why these numbers differ from the tables above:** the public match is one of our 6 training matches, so this run
+only shows that **everything works**. It isn't a fair score. The tables above are the fair results.
+
+### If something goes wrong
+
+| Message | What to do |
+|---|---|
+| `a library is missing` | Install the starting kit's requirements: `python -m pip install -r PATH/TO/starting_kit_v2/requirements.txt` |
+| `the starting kit was not found` / `the public data was not found` | Check the paths after `--kit` and `--data` |
+| Scores slightly different from the ones above | Check you have Python 3.11 and numpy 2.2.6 |
+
+## 5. Questions you may have
+
+**Why are there so many Python files, if I only run one?**
+Codabench requires separate files for each task (`forecast_model.py` for Task 1, `control_model.py` for Task 2,
+`event_model.py` for Task 3). The other files are the steps that prepared, trained and tested the models.
+`run_final.py` is the only one you need.
+
+**Why are the numbers different from our TT2 report?**
+TT2 tested on our own windows, which included stoppages. Codabench only uses windows with the ball in play for 40 s
+before and after. Those are easier (persistence at 30–40 s: 18.3 → 13.3), so every model's numbers changed,
+including the baselines.
+
+**Why not just use the Codabench leaderboard to choose the model?**
+The leaderboard uses one hidden match. Choosing by it would fit that one match (overfitting). We choose with the 6
+matches, each left out once, and use Codabench only to check that the upload works.
+
+**Where is the match data?**
+Not in git: each match file is 350–420 MB, above GitHub's 100 MB limit, and it is course data. `run_final.py` only
+needs the public match from the Codabench page. To retrain, use the folder `Bundesliga-6games-full-project-data` from
+our team Drive, in one of two ways:
+- put it (with `starting_kit_v2/` and `public_data/`) **next to the repository folder**, with these exact names; or
+- leave it where it is (for example in Google Drive for desktop) and set `XGOATS_DATA_DIR` (and `XGOATS_KIT_DIR`,
+  `XGOATS_PUBLIC_DIR`) in the terminal before running.
+
+`python paths.py` prints the folders the scripts will use and whether they exist.
+
+**Is this the TT2 code?**
+The TT2 code as the team wrote it is in `reference_tt2/`. It's kept **only as a record** to compare before and
+after. It was written before the starting kit came out (it uses scikit-learn and pandas). Don't run it.
+
+**What is "load"?**
+Physical effort: how much the players accelerated and decelerated in the last 40 s (the official `effort40`).
+
+## 6. Map of the folder (only if you're curious)
+
+| Folder / file | What it is |
+|---|---|
+| `START_HERE.md` | This page |
+| `run_final.py` | **The one file to run** |
+| `paths.py` | Where the files outside git are (match data, starting kit, public data) |
+| `figures/` | The graphs on this page |
+| `submission/` | **What we upload to Codabench**: the final models (Task 1, Task 2, Task 3 baseline) and their weights |
+| `RESULTS_TASK1.md`, `RESULTS_TASK2.md` | Every test and number, with the problems found |
+| `RESULTS_PHASE1.md` | The Codabench setup checks (data identical, no future used) |
+| `converter/` | Turns the 6 DFL matches into the Codabench format and checks them against the official data |
+| `harness/` | Training, tests and experiments (`train_final.py` trains the final models; `check_final.py` tests them; `load_first.py` makes the load-first table) |
+| `reference_tt2/` | The TT2 code and results, frozen as a record |
+| `README.md`, `CHANGELOG.md` | For developers: full run steps, every change with its numbers |
