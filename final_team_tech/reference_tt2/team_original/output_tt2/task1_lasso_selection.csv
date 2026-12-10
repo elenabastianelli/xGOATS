@@ -1,0 +1,19 @@
+feature,share of folds non-zero
+time_since_switch,1.0
+switches_40s,1.0
+switches_120s,1.0
+poss_share_60s,1.0
+poss_share_300s,1.0
+ball_x,1.0
+ball_y_abs,1.0
+control_P,1.0
+proximity_ratio,1.0
+pressure_carrier,1.0
+support_area,1.0
+ball_speed,1.0
+ball_free,1.0
+near_touchline,1.0
+near_goalline,1.0
+out_soon,1.0
+effort_P,1.0
+effort_D,1.0

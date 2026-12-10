@@ -1,0 +1,7 @@
+match,frames,minutes_ball_in_play,windows,switches,ball_jumps_live,ball_frames_removed,frame_number_gaps,mean_switches_per_40s_window
+J03WMX,145967,56.91,680,500,29,0,0,3.81
+J03WOH,137214,47.96,569,366,0,0,0,3.22
+J03WOY,142536,50.86,602,416,1,0,0,3.32
+J03WPY,146211,54.31,640,390,4,0,0,3.09
+J03WQQ,142345,56.23,669,362,9,19,0,2.85
+J03WR9,146810,56.88,682,346,0,0,0,2.65
