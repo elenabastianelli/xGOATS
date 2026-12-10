@@ -105,7 +105,7 @@ will have the ball or the space. Once the game state is known, load adds a littl
 | 3 | **Task 1: the models predict too few changes** ("no change" in 74 % of windows for TT2; real: 18 %) |
 | 4 | **Task 2: after about 20 s, the extra variables barely help**; forecasts get close to a simple model |
 | 5 | **Only 6 matches, 5 with the same home team.** Results may not transfer fully to the hidden Codabench match |
-| 6 | **Task 1: the penalty was chosen at the edge of the tested range.** Only C = 0.01, 0.1 and 1 were tried, and the strongest penalty (0.01) won, so an even stronger one may be better. Not tested yet |
+| 6 | **Task 1: the penalty C is chosen by log-loss, not by the Codabench metrics.** C = 0.01 (the strongest penalty in the grid) wins. A wider grid (0.0003 to 1) does not help: log-loss is flat between 0.003 and 0.01, and choosing from the wider grid makes the scores worse (F1 0.686 → 0.683, switch error 2.46 → 2.56), so C stays 0.01. A strong penalty makes the model predict few changes (0.9 per window; real 2.8). Less penalty lowers the switch error (2.37 with C = 1) but also F1 (0.681): no C wins both |
 | 7 | **Task 2 keeps load although it costs 0.14 points** (see "Physical load") |
 | 8 | **The Codabench test leaderboard scores J03WPY, a training match.** With `final_weights.npz` its score there is in-sample. Trained without J03WPY, the final models score on J03WPY: F1 0.613, switch error 2.61, control 4.28 / 8.79 / 9.90 / 11.50 (persistence there: 0.642 / 3.28 / 5.59 / 9.53 / 10.63 / 13.66) |
 
