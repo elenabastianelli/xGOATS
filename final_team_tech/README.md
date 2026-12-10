@@ -1,14 +1,16 @@
 # xGOATs Final Team Tech: working folder
 
-**Final models (10 Dec, in `submission/`):**
+**Final models (10 Dec, in `submission/`; load first and kept in both models):**
 
 | Task | Final model |
 |---|---|
-| 1. Possession | Direct logistic regression, one per second: the TT2 variables WITH load + 3 lagged variables; threshold 0.5 |
-| 2. Pitch control | Ridge, TT2 step S4 = TT2 variables WITHOUT load; smooth (interpolated) output |
+| 1. Possession | Direct logistic regression, one per second: load first (effort_P, effort_D), the other TT2 variables + 3 lagged variables; threshold 0.5 |
+| 2. Pitch control | Ridge, TT2 step S5 = all TT2 variables WITH load (effort_home, effort_away first); smooth (interpolated) output |
 | 3. Shots and fouls | Official baseline [0, 0] |
 
-Upload file: `../submission_final_2026-12-10.zip` (built with the starter kit's own `package` command).
+Mila's 10 Dec proposal for Task 2 was S4 without load (0–40 s 8.39 vs 8.53). The team keeps load because the course
+asks what effort buys; the "without load" model stays as a check in `harness/load_first.py`.
+Upload file: build it with the starter kit's own `package` command (see below); `*.zip` files are not in git.
 
 **Teammates: start with `START_HERE.md`** (results, graphs, and the one file to run: `run_final.py`). This README is for developers. Every step is recorded in `CHANGELOG.md`.
 
@@ -23,10 +25,12 @@ Upload file: `../submission_final_2026-12-10.zip` (built with the starter kit's 
 | `RESULTS_TASK1.md`, `harness/phase2_task1.py` | Phase 2 (Task 1) results and script |
 | `RESULTS_TASK2.md`, `harness/phase3_*.py`, `harness/phase4_*.py` | Task 2 results, load analysis |
 | `submission/` | The Codabench files with the **final models** (`final_weights.npz`); the 8 Dec version is in `reference_tt2/` |
-| `harness/train_final.py`, `harness/check_final.py` | Final models fitted on all 6 matches; acceptance tests of the final submission |
+| `harness/train_final.py`, `harness/check_final.py` | Final models fitted on all 6 matches (`--exclude J03WPY`: on 5, for a fair Codabench test leaderboard); acceptance tests of the final submission |
+| `harness/load_first.py` | The final models with the variable groups added one at a time, load first, plus the final models without load |
+| `paths.py` | The folders outside git (match data, starting kit, public data, converted matches); environment variables override them |
 | `data_codabench/`, `outputs/` | Generated data and results (not in git) |
 
-Retraining needs the raw DFL data at the path set at the top of `converter/convert_to_codabench.py` (Mila's folders), and the starting kit in `../starting_kit_v2`.
+Folders outside git are set in `paths.py`. Default: next to the repository folder (`../../Bundesliga-6games-full-project-data`, `../../starting_kit_v2`, `../../public_data` from here). Otherwise set `XGOATS_DATA_DIR`, `XGOATS_KIT_DIR`, `XGOATS_PUBLIC_DIR` (and `XGOATS_CODABENCH_DIR` for `data_codabench/`). Check with `python paths.py`.
 
 ## How to run (environment = the Codabench server)
 
@@ -34,9 +38,10 @@ Retraining needs the raw DFL data at the path set at the top of `converter/conve
 # once (as in the course video): Python 3.11 + the kit's requirements.txt
 conda create -n xgoats-codabench python=3.11 pip
 conda activate xgoats-codabench
-python -m pip install -r ../starting_kit_v2/requirements.txt      # numpy 2.2.6, PyYAML 6.0.3
+python -m pip install -r ../../starting_kit_v2/requirements.txt   # numpy 2.2.6, PyYAML 6.0.3
 
-# from final_project/
+# from final_team_tech/
+python paths.py                              # which folders are used, and whether they exist
 python converter/convert_to_codabench.py     # 6 matches -> data_codabench/ (about 6 min)
 python converter/check_against_public.py     # compare with the official J03WMX
 python harness/build_windows.py              # window table (about 1 min)
@@ -44,11 +49,13 @@ python harness/harness.py                    # baselines + starting model, offic
 
 # final models (all 6 matches) and their acceptance tests
 python harness/train_final.py                # -> submission/final_weights.npz
+python harness/train_final.py --exclude J03WPY   # -> outputs/final_weights_without_J03WPY.npz (test leaderboard)
 python harness/check_final.py                # training = Codabench, future scrambled, formats, repeatable, no memory
+python harness/load_first.py                 # load-first table (about 10 min) -> outputs/load_first/
 
-# the starter kit's own test and the upload file (from ../starting_kit_v2)
-python student.py evaluate --data ../public_data --submission ../final_team_tech/submission
-python student.py package --submission ../final_team_tech/submission --out ../submission_final_2026-12-10.zip
+# the starter kit's own test and the upload file (from the starting_kit_v2 folder; FTT = this folder)
+python student.py evaluate --data ../public_data --submission FTT/submission
+python student.py package --submission FTT/submission --out FTT/outputs/submission_final.zip
 ```
 
 Graphs only: environment `xgoats-figures` (same + matplotlib). The NumPy models were checked once against

@@ -9,7 +9,7 @@ on the pitch at the cutoff). Team value = mean over its players.
   L3  front line:   effort over 40 s of the 3 most advanced outfield players of the team (towards the goal it
                     attacks; the deepest player = goalkeeper is left out)
 Values for the team on the ball (P) and the defending team (D), and for home and away.
-Run from final_project/ in xgoats-codabench:  python harness/build_load_measures.py    Output: outputs/windows/<m>_load.npz
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/build_load_measures.py    Output: outputs/windows/<m>_load.npz
 """
 import json
 import sys
@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from paths import CODABENCH_DIR  # noqa: E402  (folders outside git: see paths.py)
 sys.path.insert(0, str(ROOT / "submission"))
 import tt2_features  # noqa: E402
 
@@ -53,11 +55,11 @@ def team_values(z, s, c, ball, sign):
 
 
 def build(match):
-    man = json.loads((ROOT / "data_codabench" / match / "manifest.json").read_text())
+    man = json.loads((CODABENCH_DIR / match / "manifest.json").read_text())
     w = np.load(ROOT / "outputs" / "windows" / f"{match}.npz")
     rows = []
     for half in man["halves"]:
-        with np.load(ROOT / "data_codabench" / match / f"{half}.npz") as zz:
+        with np.load(CODABENCH_DIR / match / f"{half}.npz") as zz:
             z = {k: zz[k] for k in ("home", "away", "ball", "time", "home_acceleration", "away_acceleration",
                                      "home_effort40", "away_effort40", "home_effort_coverage40", "away_effort_coverage40")}
         sign_home = tt2_features.attack_sign(z["home"], z["away"])

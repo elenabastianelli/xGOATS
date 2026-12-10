@@ -9,7 +9,7 @@ Task 2 results presented like the Team Tech 2 report (Table 6): the TT2 Ridge wi
   S4 + Ball movement and projection   ball speed, ball free, near lines, out soon; control trend 5 s; players
                                       projected 2 s and 5 s ahead
   S5 + Load             effort40 of home and away
-Run from final_project/ in xgoats-codabench:  python harness/phase3_task2_ladder.py   Results: outputs/phase3/
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/phase3_task2_ladder.py   Results: outputs/phase3/
 """
 import json
 import sys

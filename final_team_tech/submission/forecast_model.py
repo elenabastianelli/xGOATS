@@ -1,5 +1,5 @@
-"""Task 1 (final, 10 Dec): direct logistic regression, one per second (40). Variables: the 18 TT2 variables (WITH
-load) + 3 lagged variables (pressure, ball progress and control: now minus 3 s ago), all from the history up to the
+"""Task 1 (final, 10 Dec; load as the first columns): direct logistic regression, one per second (40). Variables: load first
+(effort40 of the team on the ball and of the defending team), the other 16 TT2 variables + 3 lagged variables (pressure, ball progress and control: now minus 3 s ago), all from the history up to the
 cutoff. Probability >= 0.5 -> the team on the ball at the cutoff keeps that second; each second repeated for 25
 frames. Weights: final_weights.npz (harness/train_final.py)."""
 from pathlib import Path

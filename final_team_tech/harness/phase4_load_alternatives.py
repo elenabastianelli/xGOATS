@@ -7,7 +7,7 @@ chosen inside) and is compared, match by match, with the same model WITHOUT load
   L4 difference: team on the ball minus defending team (Task 1) / home minus away (Task 2), one variable
   L5 current load + load x control change over the last 5 s
 Task 1: Ridge, threshold 0.5 (macro F1, switch MAE). Task 2: Ridge, interpolated output (MAE in 4 bands).
-Run from final_project/ in xgoats-codabench:  python harness/phase4_load_alternatives.py   Results: outputs/phase4/
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/phase4_load_alternatives.py   Results: outputs/phase4/
 """
 import json
 import sys

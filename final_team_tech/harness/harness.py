@@ -13,7 +13,7 @@ Models here (NumPy only, harness/npmodels.py):
   starting    the TT2 Ridge models, unchanged: Task 1 = 18 variables -> share of each second kept by the team on the
               ball, >= 0.5 keeps it; Task 2 = 22 variables (home view, centred on the training matches) -> change of
               the home share in each second, added to the current share; each second repeated over its 25 frames
-Run from final_project/:  python harness/harness.py      Results: outputs/phase1/
+Run from final_team_tech/:  python harness/harness.py      Results: outputs/phase1/
 """
 import importlib.util
 import json
@@ -23,7 +23,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = ROOT.parent / "starting_kit_v2"
+sys.path.insert(0, str(ROOT))
+from paths import KIT_DIR as KIT  # noqa: E402  (folders outside git: see paths.py)
 sys.path.insert(0, str(ROOT / "harness"))
 import npmodels as nm  # noqa: E402
 

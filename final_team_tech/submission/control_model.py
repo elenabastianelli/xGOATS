@@ -1,6 +1,6 @@
-"""Task 2 (final, 10 Dec): Ridge on the change of the home Voronoi share in each of the 40 seconds, TT2 step S4
-(all TT2 variables WITHOUT load), home view. The 40 forecasts (1-s averages) are placed at the middle of each second
-and joined by straight lines from the current control at the cutoff (smooth output), clipped to [0, 1];
+"""Task 2 (final, 10 Dec, load kept): Ridge on the change of the home Voronoi share in each of the 40 seconds, all
+TT2 variables WITH load (load = the first columns; TT2 step S5), home view. The 40 forecasts (1-s averages) are
+placed at the middle of each second and joined by straight lines from the current control at the cutoff (smooth output), clipped to [0, 1];
 Away = 1 - Home. Weights: final_weights.npz (harness/train_final.py)."""
 from pathlib import Path
 import numpy as np
@@ -21,6 +21,6 @@ class ControlModel:
         start = float(np.asarray(tracking["control"])[-1, 0])  # exact control at the cutoff (start of the line)
         if not np.isfinite(start):
             start = now
-        blocks = now + ridge_predict(self.w, "task2", task2_row(f, self.centre))   # load is not in the weights
+        blocks = now + ridge_predict(self.w, "task2", task2_row(f, self.centre))   # effort_home/away included
         home = np.clip(interpolate_blocks(blocks, start), 0, 1)
         return np.column_stack([home, 1 - home])

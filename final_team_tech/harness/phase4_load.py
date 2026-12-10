@@ -10,7 +10,7 @@ Task 2 model: Ridge on the change of home control per second, output interpolate
 Load = effort40 (sum of |acceleration| x time over 40 s, divided by coverage, averaged over the players of a team):
 team on the ball and defending team (Task 1); home and away (Task 2).
 Also: Pearson and Spearman correlation of load with every other variable, and how often load is missing.
-Run from final_project/ in xgoats-codabench:  python harness/phase4_load.py      Results: outputs/phase4/
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/phase4_load.py      Results: outputs/phase4/
 """
 import json
 import sys
@@ -19,6 +19,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from paths import CODABENCH_DIR  # noqa: E402  (folders outside git: see paths.py)
 sys.path.insert(0, str(ROOT / "harness"))
 import npmodels as nm  # noqa: E402
 import harness as hs  # noqa: E402
@@ -40,10 +42,10 @@ def kit_effort():
     out = np.full((len(P0), 4), np.nan)                       # P, D, home, away
     k = 0
     for m in MATCHES:
-        man = json.loads((ROOT / "data_codabench" / m / "manifest.json").read_text())
+        man = json.loads((CODABENCH_DIR / m / "manifest.json").read_text())
         data = {}
         for h in man["halves"]:
-            with np.load(ROOT / "data_codabench" / m / f"{h}.npz") as z:
+            with np.load(CODABENCH_DIR / m / f"{h}.npz") as z:
                 data[h] = {s: (z[s], z[f"{s}_effort40"], z[f"{s}_effort_coverage40"]) for s in ("home", "away")}
         for w in man["windows"]["task1"]:
             c = w["cutoff_index"]; vals = {}

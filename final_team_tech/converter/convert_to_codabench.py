@@ -32,7 +32,7 @@ Targets: task 1 = possession of frames cutoff+1 ... cutoff+1000; task 2 = contro
 (Task 3 windows are added in Phase 5.)
 
 Only the Python standard library and NumPy are used.
-Run from final_local/:  python converter/convert_to_codabench.py [MATCH ...]     (default: all six, in parallel)
+Run from final_team_tech/:  python converter/convert_to_codabench.py [MATCH ...]     (default: all six, in parallel)
 """
 import json
 import sys
@@ -44,8 +44,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT.parents[2] / "Bundesliga-6games-full-project-data"
-OUT_DIR = ROOT / "data_codabench"
+sys.path.insert(0, str(ROOT))
+from paths import CODABENCH_DIR as OUT_DIR, DATA_DIR  # noqa: E402  (folders outside git: see paths.py)
 MATCHES = ["J03WMX", "J03WOH", "J03WOY", "J03WPY", "J03WQQ", "J03WR9"]
 HALVES = ["firstHalf", "secondHalf"]
 HALF_L, HALF_W = 52.5, 34.0

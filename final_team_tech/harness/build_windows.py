@@ -6,7 +6,7 @@ For each converted match (data_codabench/<match>) and each official window of ta
   2. the variables are computed with submission/tt2_features.py  (= the same code that runs on Codabench);
   3. variables, window ids, the official targets, the exact control at the cutoff and the kit's staff-baseline
      variables (starting_kit_v2/submission/features.py) are saved in outputs/windows/<match>.npz.
-NumPy only (+ the kit's own files). Run from final_project/:  python harness/build_windows.py [MATCH ...]
+NumPy only (+ the kit's own files). Run from final_team_tech/:  python harness/build_windows.py [MATCH ...]
 """
 import json
 import sys
@@ -16,7 +16,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = ROOT.parent / "starting_kit_v2"
+sys.path.insert(0, str(ROOT))
+from paths import CODABENCH_DIR, KIT_DIR as KIT  # noqa: E402  (folders outside git: see paths.py)
 sys.path.insert(0, str(ROOT / "submission"))
 sys.path.insert(0, str(KIT / "ingestion_program"))
 import tt2_features  # noqa: E402
@@ -25,7 +26,7 @@ import importlib.util  # noqa: E402
 _spec = importlib.util.spec_from_file_location("kit_features", KIT / "submission" / "features.py")
 kit_features = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(kit_features)
 
-DATA = ROOT / "data_codabench"
+DATA = CODABENCH_DIR
 OUT = ROOT / "outputs" / "windows"
 MATCHES = ["J03WMX", "J03WOH", "J03WOY", "J03WPY", "J03WQQ", "J03WR9"]
 FEATS = ["time_since_switch", "switches_40s", "switches_120s", "poss_share_60s", "poss_share_300s", "ball_x",

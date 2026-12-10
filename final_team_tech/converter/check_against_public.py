@@ -3,16 +3,19 @@ FINAL_PLAN Phase 1.2: compare our converted J03WMX (data_codabench/J03WMX) with 
 
 For every array of both halves: same shape, same blank (NaN) pattern, largest difference (numbers) or number of
 different entries (text). Then the windows (manifest) and the reference targets of tasks 1 and 2.
-Run from final_local/:  python converter/check_against_public.py
+Run from final_team_tech/:  python converter/check_against_public.py
 """
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-OURS = ROOT / "data_codabench" / "J03WMX"
-OFFICIAL = ROOT.parent / "public_data"
+sys.path.insert(0, str(ROOT))
+from paths import CODABENCH_DIR, PUBLIC_DIR  # noqa: E402  (folders outside git: see paths.py)
+OURS = CODABENCH_DIR / "J03WMX"
+OFFICIAL = PUBLIC_DIR
 
 rows = []
 PROBLEMS = []                     # [review fix 10 Dec] any unexpected difference makes the check fail loudly
@@ -60,7 +63,7 @@ for r in rows:
     print(f"{r[0]:10s} {r[1]:24s} {r[2]:10s} {r[3]:26s} {r[4]}")
 
 mo, mb = json.loads((OURS / "manifest.json").read_text()), json.loads((OFFICIAL / "manifest.json").read_text())
-for task in ("task1", "task2", "task3"):
+for task in ("task1", "task2"):          # Task 3: official baseline, the converter writes no Task 3 windows
     same = mo["windows"].get(task) == mb["windows"][task]
     print(f"windows {task}: ours {len(mo['windows'].get(task, []))}, official {len(mb['windows'][task])}, identical: {same}")
     PROBLEMS.extend([f"windows {task} differ"] if not same else [])

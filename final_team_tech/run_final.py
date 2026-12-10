@@ -33,8 +33,10 @@ def stop(text):
 
 
 p = argparse.ArgumentParser(description="Run the xGOATs final models on the public match (about 2 minutes).")
-p.add_argument("--kit", default=str(HERE.parent / "starting_kit_v2"), help="folder of the course's starting kit")
-p.add_argument("--data", default=str(HERE.parent / "public_data"), help="folder of the public match data")
+sys.path.insert(0, str(HERE))
+from paths import KIT_DIR, PUBLIC_DIR  # noqa: E402  (folders outside git: see paths.py)
+p.add_argument("--kit", default=str(KIT_DIR), help="folder of the course's starting kit")
+p.add_argument("--data", default=str(PUBLIC_DIR), help="folder of the public match data")
 a = p.parse_args()
 kit, data, sub, out = Path(a.kit).resolve(), Path(a.data).resolve(), HERE / "submission", HERE / "outputs" / "run_final"
 

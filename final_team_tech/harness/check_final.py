@@ -9,7 +9,7 @@ FINAL_PLAN Phase 6 + code review (10 Dec): acceptance tests of the FINAL submiss
    data after the cutoff are scrambled and (b) the match is cut at the cutoff before prefix().
 3. Formats: Task 1 int (1000,) in {1, 2}; Task 2 finite (1000, 2) in [0, 1], rows sum to 1; Task 3 int (2,) in {0, 1, 2}.
 4. Repeatable: the same window twice -> identical outputs.  5. No memory between calls: A, B, A -> same A.
-Run from final_project/ in xgoats-codabench:  python harness/check_final.py   (exits with an error if a test fails)
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/check_final.py   (exits with an error if a test fails)
 """
 import importlib.util
 import json
@@ -20,7 +20,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = ROOT.parent / "starting_kit_v2"
+sys.path.insert(0, str(ROOT))
+from paths import CODABENCH_DIR, KIT_DIR as KIT  # noqa: E402  (folders outside git: see paths.py)
 SUB = ROOT / "submission"
 sys.path.insert(0, str(SUB)); sys.path.insert(0, str(KIT / "ingestion_program")); sys.path.insert(0, str(ROOT / "harness"))
 import tt2_features as tf  # noqa: E402
@@ -51,6 +52,7 @@ def harness_predictions(D, rows):
         cols[f"home_on_ball_x_{f}"] = s * (values[f] - mu)
     for f in hs.DYNAMICS:
         cols[f] = values[f]
+    cols["effort_home"], cols["effort_away"] = values["effort_home"], values["effort_away"]   # load (10 Dec, load kept)
     x2 = np.column_stack([cols[n] for n in W["task2_features"]])
     x2 = np.where(np.isfinite(x2), x2, W["task2_median"])
     now = values["control_home_now"]
@@ -66,10 +68,11 @@ if OUT.exists():
     shutil.rmtree(OUT)
 for match in ("J03WMX", "J03WQQ"):
     inp = OUT / match / "input"; inp.mkdir(parents=True)
-    man = json.loads((ROOT / "data_codabench" / match / "manifest.json").read_text())
+    man = json.loads((CODABENCH_DIR / match / "manifest.json").read_text())
+    man["windows"].setdefault("task3", [])          # converted matches have no Task 3 windows; the kit expects the key
     (inp / "manifest.json").write_text(json.dumps(man))
     for h in man["halves"]:
-        (inp / f"{h}.npz").symlink_to(ROOT / "data_codabench" / match / f"{h}.npz")
+        (inp / f"{h}.npz").symlink_to(CODABENCH_DIR / match / f"{h}.npz")
     ingestion.run(inp, SUB, OUT / match / "predictions")
     rows = D["match"] == match
     lab_h, home_h = harness_predictions(D, rows)
@@ -86,7 +89,7 @@ rng = np.random.default_rng(0)
 n_checked = 0
 for match in ("J03WQQ", "J03WOH"):
     for half in ("firstHalf", "secondHalf"):
-        with np.load(ROOT / "data_codabench" / match / f"{half}.npz") as z:
+        with np.load(CODABENCH_DIR / match / f"{half}.npz") as z:
             data = {k: z[k] for k in z.files}
         act, poss, t = data["active"], data["possession"], data["time"]
         restarts = np.flatnonzero(np.diff(act.astype(int)) == 1) + 1

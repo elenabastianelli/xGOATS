@@ -130,6 +130,10 @@ Adding load (S5) makes the forecast worse on Codabench's windows. The values are
 
 **Task 2 proposal:** Ridge S4, i.e. all TT2 variables WITHOUT load (load makes the forecast worse), smooth output.
 
+**Team decision (10 Dec evening):** the final Task 2 model is S5, WITH load (load as its first variables), smooth
+output: 3.94 / 8.32 / 10.14 / 11.72 (0–40 s 8.53). The course asks how much future control effort "buys", so the
+submitted model keeps load; S4 without load stays as a check (`harness/load_first.py`).
+
 ### Why the Task 2 numbers changed from TT2
 
 | Model (error, percentage points) | Windows | 0–10 s | 10–20 s | 20–30 s | 30–40 s | 0–40 s |

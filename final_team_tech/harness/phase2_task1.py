@@ -12,7 +12,7 @@ once, every setting chosen on the 5 training matches only, kit scoring). NumPy o
   E          combine Ridge (who has the ball) + hazard (when it switches): sequence decoder (Viterbi), balance
              between the two chosen inside (0 = plain Ridge)
 Choice criterion (the team's, predeclared): % gain over persistence in macro F1 + % gain in switch MAE.
-Run from final_project/ in xgoats-codabench:  python harness/phase2_task1.py      Results: outputs/phase2/
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/phase2_task1.py      Results: outputs/phase2/
 """
 import json
 import sys

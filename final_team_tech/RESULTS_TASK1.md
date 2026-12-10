@@ -153,7 +153,7 @@ other metric. Script: `harness/phase2_task1_load_final.py`; details: `outputs/ph
 | Proposed model | Macro F1 ↑ | Switch MAE ↓ |
 |---|---|---|
 | **WITH load** | **0.686** | **2.46** |
-| WITHOUT load | 0.683 | 2.54 |
+| WITHOUT load | 0.683 | 2.53 |
 
 Match by match (with minus without): switch MAE better in **6 of 6** (−0.03 to −0.23); macro F1 better in 4 of 6
 (−0.004 to +0.032).

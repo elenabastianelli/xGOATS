@@ -2,15 +2,25 @@
 FINAL_PLAN Phase 6: fit the final models on all 6 matches and save the Codabench weights.
 
   Task 1  direct logistic regression, one per second (40), target = "the team on the ball at the cutoff keeps the
-          majority of the second"; variables = the 18 TT2 variables (WITH load) + 3 lagged variables; threshold 0.5
-  Task 2  Ridge on the change of the home share in each second; variables = TT2 step S4 (WITHOUT load), home view,
-          signed variables centred on the training windows; output interpolated (in control_model.py)
+          majority of the second"; variables = LOAD FIRST, then the other 16 TT2 variables + 3 lagged variables;
+          threshold 0.5
+  Task 2  Ridge on the change of the home share in each second; variables = LOAD FIRST, then the other TT2
+          variables (TT2 step S5 = the full TT2 model), home view, signed variables centred on the training windows;
+          output interpolated (in control_model.py)
   Task 3  official baseline [0, 0] (no weights)
+Load stays in both models: the course asks what effort buys, so the submitted models keep it (10 Dec evening, team decision;
+Mila's 10 Dec proposal for Task 2 was S4 without load: 0-40 s MAE 8.39 vs 8.53 with load, see RESULTS_TASK2.md).
 Penalties: chosen by leaving each match out once (the 6 folds), then the model is refitted on all windows.
 Everything the Codabench files need is saved: variable names in order, medians, means, scales, coefficients,
 intercepts, centring values, threshold. NumPy only.
-Run from final_project/ in xgoats-codabench:  python harness/train_final.py      Output: submission/final_weights.npz
+Run from final_team_tech/ (Python 3.11 + the kit's requirements):
+    python harness/train_final.py                     # all 6 matches -> submission/final_weights.npz (Final Evaluation)
+    python harness/train_final.py --exclude J03WPY    # 5 matches -> outputs/final_weights_without_J03WPY.npz
+The Codabench Model Testing leaderboard scores J03WPY (10 Dec check: two leaderboard rows reproduced exactly), so a
+model trained on all 6 matches gets an in-sample score there. To check a model on that leaderboard fairly, copy
+submission/ to a new folder, replace final_weights.npz with the file trained without J03WPY, and package that folder.
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -23,13 +33,15 @@ import npmodels as nm  # noqa: E402
 import harness as hs  # noqa: E402
 
 LAGS = ["pressure_change_3s", "ball_progress_3s", "control_change_3s"]
-T1_VARS = hs.T1_VARS + LAGS
-T2_NAMES = ["control_now", "home_on_ball"] + [f"home_on_ball_x_{f}" for f in hs.SIGNED] + hs.DYNAMICS
+T1_LOAD = ["effort_P", "effort_D"]                                     # load first (staff feedback)
+T1_VARS = T1_LOAD + [v for v in hs.T1_VARS if v not in T1_LOAD] + LAGS
+T2_LOAD = ["effort_home", "effort_away"]                               # load first, and kept in Task 2
+T2_NAMES = T2_LOAD + ["control_now", "home_on_ball"] + [f"home_on_ball_x_{f}" for f in hs.SIGNED] + hs.DYNAMICS
 
 
 def t2_design(D, train):
     s = np.where(D["p0"] == 1, 1.0, -1.0)
-    cols = [hs.col(D, "control_home_now") - 0.5, s]
+    cols = [hs.col(D, f) for f in T2_LOAD] + [hs.col(D, "control_home_now") - 0.5, s]
     means = {}
     for f in hs.SIGNED:
         x = hs.col(D, f); means[f] = float(np.nanmean(x[train])); cols.append(s * (x - means[f]))
@@ -38,9 +50,15 @@ def t2_design(D, train):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Fit the final models and save the Codabench weights.")
+    ap.add_argument("--exclude", choices=hs.MATCHES, help="leave this match out of training (e.g. J03WPY)")
+    args = ap.parse_args()
     D = hs.load()
+    if args.exclude:                                   # keep only the windows of the other matches
+        keep_rows = D["match"] != args.exclude
+        D = {k: (v[keep_rows] if isinstance(v, np.ndarray) and len(v) == len(keep_rows) else v) for k, v in D.items()}
     match = D["match"]
-    M = hs.MATCHES
+    M = [m for m in hs.MATCHES if m != args.exclude]
     ALL = np.ones(len(match), bool)
 
     # ---- Task 1
@@ -86,7 +104,11 @@ if __name__ == "__main__":
          "task2_scale": m2["scale"], "task2_coef": m2["coef"].T, "task2_intercept": m2["intercept"],
          "task2_alpha": A2, "task2_centre_names": np.array(hs.SIGNED),
          "task2_centre_values": np.array([means[f] for f in hs.SIGNED])}
-    np.savez(ROOT / "submission" / "final_weights.npz", **w)
-    (ROOT / "outputs" / "final_training.json").write_text(json.dumps(
-        {"task1_C": C1, "task1_loss": loss, "task2_alpha": A2, "task2_loss": loss2, "windows": int(len(match))}, indent=1))
-    print("saved submission/final_weights.npz:", {k: (v.shape if hasattr(v, "shape") else v) for k, v in w.items()})
+    target = ROOT / "outputs" / f"final_weights_without_{args.exclude}.npz" if args.exclude else \
+        ROOT / "submission" / "final_weights.npz"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(target, **w)
+    (ROOT / "outputs" / f"final_training{'_without_' + args.exclude if args.exclude else ''}.json").write_text(json.dumps(
+        {"task1_C": C1, "task1_loss": loss, "task2_alpha": A2, "task2_loss": loss2, "windows": int(len(match)),
+         "matches": M}, indent=1))
+    print(f"saved {target.relative_to(ROOT)}:", {k: (v.shape if hasattr(v, "shape") else v) for k, v in w.items()})

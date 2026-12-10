@@ -7,7 +7,7 @@ averaged over each second after the cutoff. Its output is changed from a stairca
 frames) to a line: each value placed at the middle of its second (frame 13 of 25 = 0.52 s, 1.52 s, ...) and joined by
 straight lines, starting from the current control at the cutoff (frame 0). After the last middle point the line stays
 flat. Same harness (official windows, each match left out once, alpha chosen inside, kit scoring). NumPy only.
-Run from final_project/ in xgoats-codabench:  python harness/phase3_task2.py      Results: outputs/phase3/
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/phase3_task2.py      Results: outputs/phase3/
 """
 import json
 import sys

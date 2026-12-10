@@ -8,7 +8,7 @@ same folds (each match left out once), same penalty choice on the training match
   WITHOUT load  = the 16 TT2 variables without effort_P / effort_D + 3 lagged variables
 Decision rule (fixed before running): keep load only if it helps in most of the 6 matches without clearly worsening
 the other official metric; if the difference is tiny or mixed, drop it (equal results -> simpler model).
-Run from final_project/ in xgoats-codabench:  python harness/phase2_task1_load_final.py
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/phase2_task1_load_final.py
 """
 import json
 import sys

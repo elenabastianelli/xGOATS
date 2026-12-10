@@ -6,7 +6,7 @@ Both blocks were defined before testing (3 variables each):
 Each block is added to three models and compared with the SAME model without the block, match by match:
   Ridge, threshold 0.5 (starting model) · A. tuned Ridge · C. direct logistic regression, 0.5
 Same harness as phase2_task1.py (official windows, each match left out once, choices on the training matches only).
-Run from final_project/ in xgoats-codabench:  python harness/phase2_task1_blocks.py
+Run from final_team_tech/ (environment xgoats-codabench):  python harness/phase2_task1_blocks.py
 """
 import json
 import sys

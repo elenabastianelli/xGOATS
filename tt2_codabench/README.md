@@ -1,12 +1,14 @@
 # tt2_codabench: Team Tech 2 on Codabench, with load first
 
-**Starting point of the final project.** This folder holds our Team Tech 2 model (`team_tech2.py`), ported to
+**The Team Tech 2 reference, on Codabench.** This folder holds our Team Tech 2 model (`team_tech2.py`), ported to
 Codabench by Mila on 8 Dec, with one change asked by the staff at a lab session: **physical load is the first
 variable**, so its effect on the model is seen directly.
 
-- Features, models, penalty grids and final models are the TT2 ones. The final models have the same features as
-  TT2, so the predictions are the same as Mila's 8 Dec upload. Only the order of the columns changed.
-- No new ideas or improvements are in this folder yet. They come in later branches, starting from here.
+- Features, models, penalty grids and final models are the TT2 ones, trained on the TT2 windows. The final models
+  have the same features as TT2, so the predictions are the same as Mila's 8 Dec upload. Only the order of the
+  columns changed.
+- **The final project continues in [`../final_team_tech/`](../final_team_tech/START_HERE.md)**: the same TT2 models
+  on the official Codabench windows, the final models (load first in both) and their tests. New work starts there.
 
 ## Contents
 
