@@ -256,3 +256,31 @@ non-Düsseldorf match (0.591 → 0.690).
 4. **Blocks C–F could be used in the 0–10 s band only**, where they help (all blocks: 0.866). Not tested yet.
 5. **The Codabench files still need updating**: `forecast_model.py` with the extra variables, a penalty per band and
    threshold 0.40; then `train_final.py`, `check_final.py` and `student.py evaluate`.
+
+### Review of v2: threshold chosen fairly (11 Dec, Mila; Elena's open point 1)
+
+`harness/phase7_task1_threshold_fair.py`. Same v2 (+ B, C per 10-s band chosen inside the training matches). The
+threshold is now also chosen inside the training matches: in each round the 5 training matches (each predicted by a
+model fitted on the other 4) try 0.30–0.50 and the best is applied, unchanged, to the left-out match. "Best" by F1
+only, or by the team rule (relative F1 gain + relative switch-MAE gain over persistence; Codabench grades both).
+The script reproduces Elena's numbers exactly (10 Dec model 0.686 / 2.46; v2 at 0.40 0.695 / 2.64).
+
+| Model | 0–10 s | 10–20 s | 20–30 s | 30–40 s | Total F1 ↑ | Switch MAE ↓ | Team rule ↑ | F1 better than 10 Dec model in | than persistence in |
+|---|---|---|---|---|---|---|---|---|---|
+| Persistence | 0.836 | 0.688 | 0.625 | 0.592 | 0.685 | 2.84 | 0 | – | – |
+| **10 Dec model** (threshold 0.50) | 0.852 | **0.703** | 0.622 | 0.563 | 0.686 | **2.46** | **+0.132** | – | 3/6 |
+| v2, threshold 0.40 fixed from all 6 matches (Elena; not fair) | 0.860 | 0.694 | 0.624 | **0.601** | **0.695** | 2.64 | +0.083 | 3/6 | 6/6 |
+| v2, threshold 0.50 (no threshold tuning) | **0.863** | 0.702 | 0.622 | 0.576 | 0.691 | 2.59 | +0.096 | 4/6 | 4/6 |
+| v2, threshold chosen fairly, by F1 only | 0.861 | 0.696 | 0.612 | 0.584 | 0.689 | 2.64 | +0.074 | 3/6 | 5/6 |
+| v2, threshold chosen fairly, by team rule | 0.861 | 0.699 | 0.620 | 0.573 | 0.688 | 2.64 | +0.074 | 3/6 | 5/6 |
+
+Thresholds chosen fairly: 0.42–0.50 (by F1), 0.44–0.50 (team rule); **0.40 was never chosen**.
+
+**Verdict:**
+- With a fair threshold, v2's F1 gain shrinks from +0.009 to +0.002/+0.003, and v2 is better than the 10 Dec
+  model in only 3 of 6 matches.
+- The J03WMX jump (0.591 → 0.690) depends on 0.40: with a fair threshold it is 0.613–0.633.
+- The switch MAE is worse in every v2 version (2.59–2.64 vs 2.46).
+- By the team rule, **the 10 Dec model stays best (+0.132 vs at most +0.096)**.
+- If the team decides F1 counts most, the fair v2 option is **v2 at threshold 0.50**: F1 0.691 (+0.005, better in
+  4/6), switch MAE 2.59.
