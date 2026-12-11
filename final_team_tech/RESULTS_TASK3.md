@@ -1,27 +1,41 @@
-# Task 3 (shots and fouls in the next 30 s, optional): results (11 Dec, Mila)
+# Task 3 (shots and fouls in the next 30 s, optional): results (11 Dec, Mila; revised after the review)
 
-Plan: `xGOATs_Task3_Enhancement_Plan.md` plus Mila's corrections of 11 Dec. All six matches, each left out once.
-Scored with the kit's points on the **official Task 3 windows**: +3 right, −1 wrong.
+**Inputs:**
+- the plan: `xGOATs_Task3_Enhancement_Plan.md`;
+- Mila's corrections 1–3 and the training-density experiment;
+- the review of 11 Dec: feature and input checks, reporting, metrics, wording.
 
-Code (NumPy only):
-- `harness/task3_build.py`: windows, labels and clues;
-- `harness/task3_phaseB.py`: descriptive look at single clues;
-- `harness/task3_models.py`: models and load check;
-- `harness/make_task3_figure.py`: graph.
+**Method:** all six matches, each left out once. Scored with the kit's points on the **official Task 3 windows**: +3 if
+right, −1 if wrong.
+
+**Code (NumPy only):**
+- `harness/task3_build.py`: windows, labels, clues, direction and prefix checks;
+- `harness/task3_check_inputs.py`: are the supplied inputs past-only?;
+- `harness/task3_phaseB.py`: single clues;
+- `harness/task3_models.py`: models, load, diagnostics;
+- `harness/make_task3_figure.py`: graphs.
 
 ## Verdict
 
-**Keep the official baseline [0, 0] for both shots and fouls.**
-- No logistic model beats "always no" reliably.
-- Shots carry a weak signal (AUC up to 0.57).
-- Fouls carry no usable signal: AUC below 0.5, and the models never say "yes" with confidence.
-- Class weighting, a tuned threshold, denser training windows and physical load do not change this.
+**The tested regression models do not consistently outperform the no-event baseline. Keep the official baseline
+[0, 0] for both shots and fouls.**
 
-This confirms the 10 Dec result (`final_project/RESULTS_TASK3.md`), now with a fuller and fairer test.
+- **Shots:** the clues toward the attacked goal (exploratory) rank windows somewhat better than chance:
+  - mean AUC per match 0.58;
+  - average precision 0.25 vs a base rate of 0.16.
+
+  But the predicted probabilities stay far below the 0.5 needed for a "yes" to earn points. The best configurations
+  gain +4 points (one right "yes", in 1 of 6 matches).
+- **Fouls:** the tested features and models did not capture a reliable signal (mean AUC per match ≈ 0.50). The
+  threshold chosen inside the training matches is "never yes" (1.00) in every round.
+- **None of the 54 configurations** (3 models × 3 training densities × with/without load × clue sets) beats the
+  baseline overall **and** in at least 4 of 6 matches.
+
+This is a statement about these features and models, not a proof that shots and fouls cannot be predicted.
 
 ![Task 3 results](figures/task3_results.png)
 
-## Phase A. Data
+## Phase A. Data and feature checks
 
 | Match | Official windows | With a shot | With a foul |
 |---|---|---|---|
@@ -33,8 +47,8 @@ This confirms the 10 Dec result (`final_project/RESULTS_TASK3.md`), now with a f
 | J03WR9 | 52 | 4 | 10 |
 | **Total** | **284** | **45 (15.8 %)** | **39 (13.7 %)** |
 
-**Training windows (official eligibility: ball in play at the cutoff, ≥ 40 s of play before it, 30 s of the half
-after it):**
+**Training windows.** Official eligibility: ball in play at the cutoff, ≥ 40 s of play before it, 30 s of the half
+after it.
 
 | Set | Windows | With a shot | Distinct shots used (of 144) | Distinct fouls used (of 136) |
 |---|---|---|---|---|
@@ -42,69 +56,116 @@ after it):**
 | S5 (every 5 s) | 1,208 | 190 | 48 | 42 |
 | S1 (every 1 s) | 5,707 | 882 | 49 | 43 |
 
-- **Denser windows add rows, not events.** 20× more windows add only 3 distinct shots. About two thirds of all shots
-  and fouls happen less than 40 s after a restart, where the official rule never places a cutoff.
-- **No future data:** the clues are identical when recomputed on the kit's `prefix()` (204 of 204 cutoffs).
+Denser windows add rows, not events: 20× more windows add only 3 distinct shots. About two thirds of all shots and
+fouls happen less than 40 s after a restart, where the official rule never places a cutoff.
+
+**Checks (review of 11 Dec):**
+
+| Check | Result |
+|---|---|
+| Ball speed | Uses the real time between the two ball positions; empty if they are more than 0.4 s apart |
+| Possession labels | Only 1 (home) and 2 (away): 861,083 frames and all 7,199 cutoffs. The fallback (last valid label, else empty) is never needed |
+| **Attacking direction** | Past-only version vs the whole-half direction. **Last 2 minutes: 88 % → 92 %** after the fix below. **From the start of the half: 99.7 %**, used (worst: J03WQQ 1st half home, 95.6 %). The reference itself is consistent: opposite goals in each half, switched at half-time |
+| Fix found by that check | A substitute on the pitch for 7 % of J03WR9's 2nd half, near one goal, was taken for the goalkeeper. Now only players present in ≥ 50 % of the frames can be the goalkeeper. **Before the fix, the attacked-goal clues were wrong in about 1 cutoff in 8** |
+| No future (prefix) | 204 of 204 cutoffs identical with the kit's `prefix()`. The script now stops on any mismatch |
+| No future (supplied inputs) | Speed, acceleration and effort40 recomputed from positions cut at the cutoff: 240 of 240 identical each. Control: 86 of 86 identical where our conversion has it |
+| Limitation found | Our converter fills control only on the frames Tasks 1–2 need (verified identical to the official data there); the official data has it everywhere. No Task 3 clue uses control |
+| Not testable | Positions (possible provider smoothing) and the possession annotation; they are supplied identically at test time |
 
 ## Phase B. One clue at a time (descriptive only)
 
-Event rate in the most "dangerous" windows (top 10 / 5 / 2 % of each clue), 1-s windows, base rate 15.5 % (shots) and
-14.5 % (fouls):
+Event rate in the most "dangerous" windows, 1-s windows. Base rate: 15.5 % shots, 14.5 % fouls. **"Selected"** is the
+actual share of windows: discrete clues have ties.
 
-| Clue | Top 10 % | Top 5 % | Top 2 % |
+| Clue | Top 10 %: selected → rate (distinct events) | Top 5 % | Top 2 % |
 |---|---|---|---|
-| Shots: distance to the **nearest** goal | 11 % | 8 % | 5 % |
-| Shots: distance to the **attacked** goal (added after Phase B) | 31 % | 28 % | 25 % |
-| Shots: angle to the **attacked** goal | 31 % | 33 % | 24 % |
-| Shots: attackers in the penalty area | (ties) | 30 % | 29 % |
-| Shots: ball speed toward the nearest / attacked goal | 15 % / 15 % | 15 % / 15 % | 12 % / 14 % |
-| Fouls: nearest opponent distance | 23 % | 26 % | 23 % |
-| Fouls: opponent closing speed | 13 % | 13 % | 16 % |
-| Fouls: opponents within 5 m | 17 % | 17 % | 17 % |
-| Fouls: possession changes in the last 10 s | 16 % | 10 % | 3 % |
+| Shots: distance to the nearest goal | 10 % → 11 % (28) | 5 % → 8 % (13) | 2 % → 5 % (5) |
+| Shots: angle to the nearest goal | 10 % → 10 % (27) | 5 % → 10 % (16) | 2 % → 6 % (6) |
+| Shots: attackers in the penalty area | 10 % → 27 % (41) | 7 % → 30 % (32) | 4 % → 32 % (26) |
+| Shots: ball speed toward the nearest goal | 10 % → 15 % (35) | 5 % → 15 % (26) | 2 % → 12 % (14) |
+| *Shots: distance to the attacked goal (exploratory)* | 10 % → 31 % (45) | 5 % → 32 % (39) | 2 % → 28 % (21) |
+| *Shots: angle to the attacked goal (exploratory)* | 10 % → 30 % (42) | 5 % → 34 % (40) | 2 % → 32 % (25) |
+| *Shots: ball speed toward the attacked goal (exploratory)* | 10 % → 15 % (37) | 5 % → 15 % (24) | 2 % → 16 % (14) |
+| Fouls: nearest opponent distance | 10 % → 23 % (36) | 5 % → 26 % (30) | 2 % → 23 % (14) |
+| Fouls: opponent closing speed | 10 % → 13 % (26) | 5 % → 13 % (18) | 2 % → 16 % (11) |
+| Fouls: opponents within 5 m | **44 %** → 17 % (40) | 9 % → 17 % (30) | 9 % → 17 % (30) |
+| Fouls: possession changes in the last 10 s | 20 % → 16 % (23) | 7 % → 10 % (8) | 3 % → 3 % (2) |
 
-- **No single clue reaches 50 %**, overall or in any match except tiny groups. Combinations could still help
-  (correction 1), so Phase C ran anyway.
+- **No group reaches 50 % in any match with minimum support** (≥ 10 windows and ≥ 3 distinct events in that match).
+- One group above 50 %, on the official windows only, lacks that support: attackers in the box, top 2 %, 67 % of only
+  6 windows (4 shots).
+- Weak single clues do not rule out useful combinations, so Phase C ran anyway.
 - **"Nearest goal" was a poor definition:** a ball close to a goal is usually near the goal of the team defending it
-  (goalkeeper, build-up), so shots are *rarer* there.
-- **Transparency:** the "attacked goal" version was added after seeing this. It is reported as a second version, not
-  a replacement. It is the definition the 10 Dec model used.
+  (goalkeeper, build-up).
+- **The attacked-goal clues are an exploratory improvement**, added after a first look at this table. They are not an
+  independent confirmatory test.
 
 ## Phases C and D. Models (each match left out once, official windows)
 
-Points summed over the 6 left-out matches. Baseline (always "no"): **shots 672, fouls 696**.
-- "Better / worse" = the number of matches where the model scores more / fewer points than the baseline.
-- "Yes (right)" = how many times the model answered "yes", and how many of those were right.
+Baseline (always "no"): **shots 672 points, fouls 696 points**.
 
-**Shots, attacked goal** (the best version):
+| Column | Meaning |
+|---|---|
+| "Better/worse" | The number of matches where the model scores more / fewer points than the baseline |
+| "Yes (right)" | How many "yes" answers, and how many of those were right |
+| AUC | Pooled over the 6 left-out matches / mean of the per-match AUCs. The per-match mean avoids mixing models with different probability scales |
+| Train AUC | On the training matches' official windows, mean over the 6 rounds |
+| AP | Average precision; compare with the base rate: shots 0.16, fouls 0.14 |
 
-| Model | Training windows | Points | Better / worse than baseline | Yes (right) | AUC | Brier |
-|---|---|---|---|---|---|---|
-| B0 always no | – | 672 | – | 0 | – | – |
-| B1 historical rate | official | 672 | 0 / 0 | 0 | – | 0.135 |
-| M2 logistic L2 | S30 / S5 / S1 | 672 / 672 / 672 | 0 / 0 | 0 | 0.52 / 0.55 / **0.57** | 0.133 / 0.132 / 0.132 |
-| I1 + class weighting (corrected) | S30 / S5 / S1 | **676** / 672 / 672 | **1 / 0** (S30) | 1 (1) | 0.54 / 0.55 / 0.57 | 0.132 / 0.132 / 0.133 |
-| I2 + tuned threshold | S30 / S5 / S1 | 672 / 664 / 668 | 0 / 1 (S5, S1) | 0–2 (0) | 0.52 / 0.55 / 0.57 | 0.133 / 0.132 / 0.132 |
-| M2 + load | S30 / S5 / S1 | 664 / 672 / 672 | 0 / 1 (S30) | 0–2 (0) | 0.53 / 0.55 / 0.57 | 0.135 / 0.133 / 0.133 |
-| I1 + load | S30 / S5 / S1 | **676** / 672 / 668 | 1 / 0 (S30) | 1 (1) | 0.53 / 0.56 / 0.57 | 0.133 / 0.133 / 0.133 |
+**Shots, attacked goal (exploratory), WITHOUT load:**
 
-**Shots, nearest goal** (as planned): every model is at or below the baseline (660–668). AUC is 0.46–0.51, i.e. no
-signal.
+| Model | Training windows | Points | Better / worse | Yes (right) | AUC pooled / per match | Train AUC | AP | Calibration slope |
+|---|---|---|---|---|---|---|---|---|
+| M2 logistic L2 | S30 / S5 / S1 | 668 / **676** / 672 | 0/1 · 1/0 · 0/0 | 1 (0) · 1 (1) · 0 | 0.53 / 0.58 · 0.57 / 0.58 · **0.58 / 0.58** | 0.64 · 0.61 · 0.61 | 0.18 · 0.24 · **0.25** | 0.16 · 0.83 · 0.68 |
+| I1 + class weighting (corrected) | S30 / S5 / S1 | **676** / **676** / 672 | 1/0 · 1/0 · 0/0 | 1 (1) · 1 (1) · 0 | 0.55 / 0.58 · 0.57 / 0.58 · 0.58 / 0.58 | 0.64 · 0.62 · 0.61 | 0.22 · 0.24 · 0.25 | 0.63 · 0.68 · 0.61 |
+| I2 + tuned threshold | S30 / S5 / S1 | 664 / 672 / 668 | 0/1 · 0/0 · 0/1 | 2 (0) · 0 · 1 (0) | as M2 | as M2 | as M2 | as M2 |
+
+**Shots, attacked goal, WITH load:**
+- Points: M2 668 / 676 / 672; I1 676 / 676 / 672; I2 668 / 672 / 664.
+- AUC per match: 0.57–0.58.
+- **Load adds nothing.**
+
+**Shots, nearest goal (as planned), with or without load:**
+- Points: 664–672.
+- AUC per match: 0.47–0.57.
+- Never above the baseline overall.
 
 **Fouls:**
-- All models without load: **696 = baseline**. They never answer "yes"; the largest probability is 0.17–0.34.
-- With load and 1-s windows: 692 (one wrong "yes").
-- **AUC 0.35–0.45: below a coin flip.** What the model learns on 5 matches does not hold on the 6th.
+- Every model without load: **696 = baseline**, with no "yes" answers. The largest probability is 0.30.
+- With load, 1-s windows: 692 (one wrong "yes").
+- AUC pooled 0.35–0.45, but **per match ≈ 0.50** (0.47–0.53). The pooled value was low because the six fold models
+  and match base rates differ, not because the clues point the "wrong way".
+- Per-match AUCs range from 0.25 to 0.72, with only 3–10 fouls per match: noisy.
 
-**Choices made inside the training matches:**
-- Penalty: mostly C = 0.01 (the strongest tested), which keeps the models close to "no".
-- The I2 threshold jumps between rounds (0.30–0.70), which shows instability.
+**Overfitting and density:**
+- With official-density training (S30), training AUC is 0.64 vs 0.53–0.58 left-out.
+- Denser windows shrink that gap (S1: 0.61 vs 0.58) and raise the shot AUC and AP.
+- **Density helps ranking, not points.**
+
+**Calibration** (M2, S1, left-out matches pooled):
+
+![Task 3 calibration](figures/task3_calibration.png)
+
+- **Shots (attacked goal):** predicted 0.09 → 0.26 by quintile, actual 0.16 → 0.23.
+  - Slope 0.68: a little over-confident.
+  - The largest predicted probability is 0.45 (one window), so the 0.5 needed for a "yes" is essentially never
+    reached.
+- **Class weighting (correction 2) confirmed:** without the prior correction, I1 gave p > 0.4 to **220 of 284**
+  windows, whose actual shot rate was 16 %. After the correction: 2 windows.
+- **Fouls:** predictions stay between 0.10 and 0.20 with no relation to the actual rate (negative slope).
+
+**Inner choices:**
+- Penalty: mostly C = 0.01, the strongest tested.
+- I2 threshold:
+  - fouls: always 1.00 ("never yes");
+  - shots: unstable across rounds (0.30–1.00).
+- Convergence: all 6,804 Newton fits converged.
 
 ## Phase E. Decision (separately for shots and fouls, correction 3)
 
 | Event | Best option | Rule: beats baseline overall **and** in ≥ 4 of 6 matches | Decision |
 |---|---|---|---|
-| Shots | I1, attacked goal, S30: +4 points (one right "yes") | Better in **1** of 6 matches → **fails** | **Baseline (0)** |
+| Shots | M2 / I1, attacked goal, S5: +4 points (one right "yes") | Better in **1** of 6 matches → **fails** | **Baseline (0)** |
 | Fouls | none above baseline | – | **Baseline (0)** |
 
 Phase F (new Codabench files) is not needed: `event_model.py` stays at the official baseline `[0, 0]`.
@@ -112,21 +173,23 @@ Phase F (new Codabench files) is not needed: `event_model.py` stays at the offic
 ## Answers to the plan's research questions
 
 1. **Do event-specific features with class-imbalance treatment beat the baseline?**
-   - **No.** The shot clues (toward the attacked goal) rank windows a little better than chance (AUC 0.52–0.57),
-     but never well enough to make a shot more likely than not.
-   - Since the scoring rewards a "yes" only above 50 %, no model earns points reliably.
-   - Class weighting with corrected probabilities behaves like the plain model. A tuned threshold is unstable and
-     loses points.
-2. **Does physical load add information?** **No.** With load, points are the same or lower for both events.
-   This is prediction, not causation.
+   - Not with the tested features and models.
+   - The shot clues toward the attacked goal carry a weak, consistent ranking signal (AUC ≈ 0.58, AP 0.25 vs 0.16).
+     But the scoring rewards a "yes" only above 50 %, and no situation we can describe reaches that.
+   - Class weighting with corrected probabilities behaves like the plain model. A tuned threshold is unstable.
+2. **Does physical load add information?**
+   - Not with these models: with load, points and AUC are the same or slightly lower for both events.
+   - This is prediction, not causation.
 
 ## Problems and limitations
 
 | # | Problem | Why it matters |
 |---|---|---|
-| 1 | **Few real events:** 45 shot and 39 foul windows (46 and 40 distinct events); denser windows add only 3 | Any model learns from very little; small gains (+4 points = one answer) are luck-level |
-| 2 | **Most shots and fouls are outside the official windows** (less than 40 s after a restart) | The situations that most often lead to shots (set pieces, quick attacks after restarts) are never asked about |
-| 3 | **The "attacked goal" version was added after Phase B** | Reported as a second version; with it, the decision does not change |
-| 4 | **Foul AUC below 0.5** | Relationships flip between matches (e.g. J03WR9: 10 fouls, only 4 shots) |
-| 5 | Only 6 matches, 5 with the same home team | The hidden Codabench match may differ |
-| 6 | Not tested: SMOTE, undersampling (library not allowed; synthetic copies of few events), Poisson (no signal to model) | Decided in the plan |
+| 1 | **Few real events:** 45 shot and 39 foul windows (46 and 40 distinct events); denser windows add only 3 | Small gains (+4 points = one answer) are luck-level |
+| 2 | **Most shots and fouls happen outside the official windows** (< 40 s after a restart) | The situations that most often lead to shots (set pieces, quick attacks after restarts) are never asked about |
+| 3 | **Attacked-goal clues are exploratory** (added after Phase B) | They are a likely improvement, not a confirmed one |
+| 4 | **The original attacking direction was wrong in ~1 cutoff in 8** (fixed: 99.7 % agreement) | Results before the fix (first run, 11 Dec afternoon) are superseded |
+| 5 | Our converter's control is empty outside the Task 1–2 frames | No effect on Task 3 (no clue uses control) |
+| 6 | Positions and possession cannot be checked for provider smoothing | Same data at test time |
+| 7 | Only 6 matches, 5 with the same home team; 3–11 events per match | Per-match AUCs are noisy; the hidden Codabench match may differ |
+| 8 | Not tested: SMOTE / undersampling (library not allowed; synthetic copies of few events), Poisson (no usable signal to model), local load near the ball (optional, Mila's decision) | Decided in the plan |
