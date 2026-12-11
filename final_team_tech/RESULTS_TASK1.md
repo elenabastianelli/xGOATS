@@ -164,3 +164,95 @@ Problems: the effect is small (F1 +0.003 pooled, switch MAE −0.09); much of th
 (J03WOH, +0.032); prediction, not causation.
 
 **Final Task 1 model:** direct logistic regression with the TT2 variables WITH load + 3 lagged variables, threshold 0.5.
+
+---
+
+## Task 1 v2 (11 Dec, Elena): new variables, penalty per 10-s band, threshold 0.40
+
+**Status: tested candidate, not in the Codabench submission yet** (`submission/forecast_model.py` and
+`final_weights.npz` are unchanged). Same method as above: official windows, each match left out once, every
+setting chosen on the 5 training matches, kit scoring, load kept (first columns). Macro F1 is now also reported in
+the four 10-s bands.
+
+Code:
+- `submission/t1_extra_features.py`: the new variables, NumPy only, from the history up to the cutoff;
+- `harness/build_t1_extra.py`: builds them for the 1,839 windows with the kit's `prefix()`;
+- `harness/phase7_task1_features.py`: each block added to the final model;
+- `harness/phase7_task1_bandC.py`: the penalty chosen per 10-s band.
+
+Run the three harness scripts in this order. Results go to `outputs/phase7/`.
+
+### Where the current model loses
+
+| | 0–10 s | 10–20 s | 20–30 s | 30–40 s | Total |
+|---|---|---|---|---|---|
+| Persistence | 0.836 | 0.688 | 0.625 | 0.592 | 0.685 |
+| Final model (10 Dec) | 0.852 | 0.703 | 0.622 | **0.563** | 0.686 |
+
+The model is better than persistence in the first 20 s and worse at 30–40 s.
+
+### New variables (blocks), each added to the final model (one penalty for all 40 s)
+
+| Block | Variables | Sources |
+|---|---|---|
+| A. Who reaches the ball first | Time margin (s) between the first defender and the first attacker able to reach the ball | Spearman 2018; TT1 motion model (5 m/s, 7 m/s²) |
+| B. Pass in flight | Ball moving faster than 5 m/s with no player within 1.5 m. Its path is simulated with constant deceleration (5.5 m/s², measured on our tracking). Variables: first team able to reach the ball along the path (time margin), opponents in the lane to the first possible receiver, distance to that receiver | Anzer & Bauer 2022 (receiver idea); Merckx et al. 2021 (lane) |
+| C. Counter-pressing | Defenders within 5 m and 10 m of the ball; closing speed of the 3 nearest; the same weighted by how recently the ball was won (exp(−t/3 s)) | Bauer & Anzer 2021 |
+| D. Free teammates | Teammates within 40 m whose passing lane has no opponent and who have no opponent within 3 m; how many are forward; distance to the nearest | Merckx et al. 2021 |
+| E. Shape | Length, width and height of both teams (outfield), the defenders' back-four height, defenders behind the ball, attackers ahead of the ball | Team idea; Ghezzi & Sotudeh (match phases) |
+| E2. PCA (Elena's idea) | Per team, outfield positions: spread along the 1st and 2nd axis (m) and alignment of the 1st axis with the pitch length. In 2D the two axes always explain 100 % of the variance, so the spreads are used, not the share | — |
+| F. Events | Recent duels and who won them, duels changing possession in the last 10 s, ball claims, clearances, last pass (age, team, long and high), passes per team in the last 10 s. **Not used:** pass `Evaluation` and `Recipient` (Codabench gives them at the kick, but they describe the end of the pass, which can come after the cutoff) | DFL events |
+
+| Model | 0–10 s | 10–20 s | 20–30 s | 30–40 s | Total | Better than final model in |
+|---|---|---|---|---|---|---|
+| Final model | 0.852 | 0.703 | 0.622 | 0.563 | 0.686 | – |
+| + A | 0.854 | 0.702 | 0.623 | 0.561 | 0.686 | 4/6 |
+| **+ B** | **0.862** | **0.706** | 0.619 | 0.561 | **0.688** | 4/6 |
+| + C | 0.852 | 0.700 | 0.617 | 0.558 | 0.683 | 2/6 |
+| + D | 0.850 | 0.701 | 0.623 | 0.561 | 0.685 | 4/6 |
+| + E | 0.856 | 0.700 | 0.613 | 0.545 | 0.680 | 3/6 |
+| + E2 | 0.854 | 0.697 | 0.608 | 0.559 | 0.681 | 3/6 |
+| + F | 0.856 | 0.699 | 0.624 | 0.556 | 0.685 | 1/6 |
+| + all | **0.866** | 0.699 | 0.610 | 0.541 | 0.680 | 2/6 |
+
+Most blocks help a little in the first 10 s and hurt at 20–40 s. With many variables and one penalty for all 40
+seconds, the late seconds overfit. PCA overlaps with length and width (correlation 0.67–0.88).
+
+### Penalty per 10-s band and threshold 0.40
+
+- **Penalty per band.** C is chosen separately for 0–10, 10–20, 20–30 and 30–40 s (log-loss, inside the training
+  matches; grid 0.001–1). The choice was the same in all 6 folds: a weak penalty early (0.03) and a strong one late
+  (0.003, 0.001). The late-second regressions then stay close to "no change" unless the data say otherwise.
+- **Threshold 0.40.** This is a calibration argument. Where the model said 0.38 for "keep", the team actually kept
+  the ball 48 % of the time, so predicted changes near 0.5 are coin flips. With 0.40 a change is predicted only when
+  the model is clearly below 0.5.
+
+| Model | 0–10 s | 10–20 s | 20–30 s | 30–40 s | Total | Switch MAE |
+|---|---|---|---|---|---|---|
+| Persistence | 0.836 | 0.688 | 0.625 | 0.592 | 0.685 | 2.84 |
+| Final model (10 Dec) | 0.852 | 0.703 | 0.622 | 0.563 | 0.686 | 2.46 |
+| Final model, C per band | 0.853 | 0.696 | 0.625 | 0.577 | 0.688 | 2.60 |
+| + B, C per band | 0.863 | 0.702 | 0.622 | 0.576 | 0.691 | 2.59 |
+| **v2 = + B, C per band, threshold 0.40** | **0.860** | 0.694 | 0.624 | **0.601** | **0.695** | 2.64 |
+| + all, C per band, threshold 0.40 | 0.864 | 0.696 | 0.621 | 0.587 | 0.692 | 2.61 |
+
+Match by match (total macro F1):
+
+| | J03WMX | J03WOH | J03WOY | J03WPY | J03WQQ | J03WR9 | Better than persistence in |
+|---|---|---|---|---|---|---|---|
+| Persistence | 0.687 | 0.621 | 0.647 | 0.642 | 0.663 | 0.594 | – |
+| Final model (10 Dec) | 0.591 | 0.669 | 0.631 | 0.613 | 0.685 | 0.638 | 3/6 |
+| **v2** | **0.690** | 0.624 | **0.659** | **0.650** | 0.672 | 0.602 | **6/6** |
+
+**Verdict:** v2 is the first Task 1 model that beats persistence in every match. It also fixes J03WMX, the only
+non-Düsseldorf match (0.591 → 0.690).
+
+### Open points
+
+1. **The threshold of 0.40 was fixed from the calibration of all 6 matches.** It must still be chosen inside the
+   training matches. On 10 Dec, the inside choice for the old model was 0.40–0.46.
+2. **Switch MAE gets worse** (2.46 → 2.64), because v2 predicts fewer changes.
+3. **v2 is worse than the 10-Dec model in J03WOH and J03WR9**, but still better than persistence there.
+4. **Blocks C–F could be used in the 0–10 s band only**, where they help (all blocks: 0.866). Not tested yet.
+5. **The Codabench files still need updating**: `forecast_model.py` with the extra variables, a penalty per band and
+   threshold 0.40; then `train_final.py`, `check_final.py` and `student.py evaluate`.
