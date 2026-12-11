@@ -1,8 +1,8 @@
-# Task 1: next tests proposed (11 Dec, Mila)
+# Task 1: ideas to consider (11 Dec, Mila)
 
-Hi Elena, these are the tests I'd like to run before the freeze (Sunday night). They follow from the review of v2
-(`RESULTS_TASK1.md`, last two sections). All three are **cheap, need no new variables, and are judged the same way
-as before**:
+Hi Elena, these are **ideas to read and think about, not decided yet**. Nothing has been run. They follow from the review of v2
+(`RESULTS_TASK1.md`, last two sections). Ideas 1 and 2 are for Task 1 only. If we test them, they are **cheap, need no new variables, and would be judged the
+same way as before**:
 - 6 matches, each left out once;
 - every setting chosen inside the 5 training matches;
 - macro F1 (total and per 10-s band) **and** switch MAE, match by match;
@@ -11,7 +11,9 @@ as before**:
 Models tested: the **10 Dec model** and **your model with threshold 0.50** (10 Dec + pass in flight + penalty per
 10-s band), which was the fair winner on F1 in the review (0.691 / 2.59 vs 0.686 / 2.46).
 
-## Test 1: fractional target (fractional logistic regression)
+## Idea 1: fractional target (fractional logistic regression)
+
+*Source: the reviewer's "Idea B". It is close to the staff baseline, which predicts the Home fraction of each second.*
 
 **Today:** each of the 40 logistic regressions learns a yes/no target: did the team on the ball keep the majority of
 the second? (13 of 25 frames → 1, the same as 25 of 25; 12 of 25 → 0).
@@ -25,7 +27,9 @@ targets in [0, 1]. I'll check that first on a small example.
 
 **Code:** `direct_fit` uses `KEEP_MAJ` → use the kept share `K` (already computed in `phase2_task1.py`).
 
-## Test 2: threshold by horizon
+## Idea 2: threshold by horizon
+
+*Source: Mila's idea (a smaller version of the reviewer's E3).*
 
 **Today:** one threshold (0.50) for all 40 seconds. Our models predict too few possession changes, so the switch MAE
 is high.
@@ -49,11 +53,11 @@ preserving F1.
 **Watch:** the full 40-s sequence is scored, so a flip created at the boundary (second 20) counts against the
 switch MAE.
 
-Applied to the winner of Test 1.
+If both are tested: Idea 1 first, then Idea 2 on its result.
 
-## Test 3: overfitting check (Week 10 methods)
+## Done: overfitting check (Week 10 methods)
 
-No model change. Checks that the final models (Task 1: 10 Dec and yours at 0.50; Task 2: with and without load) can
+**Done on 11 Dec, see `RESULTS_OVERFITTING.md`: no harmful overfitting.** No model change. Checks that the final models (Task 1: 10 Dec and yours at 0.50; Task 2: with and without load) can
 be trusted, following the Week 10 exercises:
 
 | Check | What it shows |
@@ -69,7 +73,7 @@ Graphs for the presentation.
 
 - New variable blocks (incl. the reviewer's "better football variables": mostly covered by the TT2 STATE variables
   and your blocks A and F).
-- Threshold per 10-s band with 4 thresholds (E3) and "model early, persistence late" (E4): replaced by Test 2,
+- Threshold per 10-s band with 4 thresholds (E3) and "model early, persistence late" (E4): replaced by Idea 2,
   a smaller version.
 - LASSO / PCA regression, interactions for Task 2, trees, full-resolution Task 1, Task 3 round 2: not enough time
   before the freeze for the expected gain.
