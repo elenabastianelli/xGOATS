@@ -98,6 +98,49 @@ By match (F1 / switch error):
   readable in football terms (see the coefficients above).
 - The macro F1 is computed on all windows together, so the large matches (J03WMX 442 windows, J03WQQ 428) weigh more.
 
+## 2b. The staff baseline AS SHIPPED, and single-match F1 (added 12 Dec, late evening)
+
+**Two staff baselines.** "Staff baseline" in section 2 is the kit's recipe (`starting_kit_v2/train.py`, Ridge,
+alpha 10) **retrained by us** on the 5 training matches of each fold. The baseline on the leaderboard is the kit's
+`submission/` **as shipped**: the same recipe trained on the first half of J03WMX only. The two models are not the
+same. The shipped one scores 0.6556 / 2.19 on J03WPY, exactly the `ericjliu` row of the Model Testing leaderboard; the
+retrained recipe scores 0.600 / 2.71 there.
+
+The shipped baseline, run with the kit's ingestion on every match, against our official model (each match left out
+once) and persistence:
+
+| Match | Shipped baseline F1 / error | Official two-step F1 / error | Persistence F1 |
+|---|---|---|---|
+| J03WMX | 0.817 / 2.41 (its training match) | 0.652 / 2.39 | 0.687 |
+| J03WOH | 0.511 / 3.46 | **0.645 / 2.69** | 0.621 |
+| J03WOY | 0.393 / 3.18 | **0.670 / 1.69** | 0.647 |
+| J03WPY (Model Testing) | **0.656** / 2.19 | 0.611 / **2.04** | 0.642 |
+| J03WQQ | 0.637 / 1.77 | **0.676 / 1.64** | 0.663 |
+| J03WR9 | 0.412 / 2.39 | **0.630 / 1.18** | 0.594 |
+| Mean of the 5 matches it did not see | 0.522 | 0.646 | 0.633 |
+
+- On the 5 matches it did not see, the shipped baseline is very uneven: F1 from 0.39 to 0.66. Ours goes from 0.61 to
+  0.68. We beat it on F1 in 4 of 5 matches and on the switch error in 5 of 5.
+- J03WPY is its best unseen match. There it beats our F1 (0.656 vs 0.611) but not our switch error (2.19 vs 2.04).
+- The Final Evaluation scores a seventh, hidden match, not J03WPY. The mean over matches the model has not seen is the
+  best guide for that match. The spread is large for any model.
+
+**Pooled F1 vs single-match F1.** The leaderboard computes the macro F1 on one match. The 0.695 in section 2 is
+computed on the windows of all 6 matches pooled, and it is higher than the F1 of every single match: 0.611–0.676 for
+our model, 0.523–0.600 for the retrained recipe. Compare leaderboard numbers with the single-match column, not with
+0.695.
+
+**How many changes to place (check, official variant, each match left out once).** N = round(λ × k × tempo):
+
+| λ | 0 (no change) | 0.25 | 0.5 | 0.75 | 1 (official) | 1.25 |
+|---|---|---|---|---|---|---|
+| Switch error | 2.84 | 2.45 | 2.11 | 1.94 | **1.86** | 1.92 |
+| F1, mean of the 6 matches | 0.649 | 0.644 | 0.649 | 0.648 | 0.647 | 0.646 |
+| F1 on J03WPY | 0.644 | 0.613 | 0.609 | 0.622 | 0.611 | 0.610 |
+
+The single-match F1 hardly depends on how many changes are placed. Placing them costs nothing on average and divides
+the switch error by 1.5. On a single match, F1 stays close to persistence (mean +0.005).
+
 ## 3. The packages and the checks (all local)
 
 `harness/make_two_step_packages.py` builds one zip per variant in `outputs/packages/` (not in git). Every zip has the

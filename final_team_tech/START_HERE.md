@@ -22,7 +22,9 @@ models with **one command**.
 3. **Task 1 (possession):** we tested the ideas from our plan (tuning, other models, lagged variables, new variables).
    Final model (12 Dec): **two steps. WHERE: logistic regression, one per second (load first, then 6 principal
    components of the other variables, then the ball carrier's role). HOW MANY: the tempo of the last 10 minutes.**
-   It beats the staff baseline in 6 of 6 matches on both measures (`RESULTS_TWO_STEP.md`).
+   It beats the staff recipe retrained on our matches in 6 of 6 matches on both measures. Against the staff baseline
+   as shipped in the kit (trained on half of J03WMX), on the 5 matches it did not see: F1 better in 4, switch error
+   better in 5. The exception is J03WPY, the Model Testing match: F1 0.611 vs 0.656 (`RESULTS_TWO_STEP.md`, 2b).
 4. **Task 2 (pitch control):** final model: **the TT2 Ridge WITH load** (load first; step S5 of the TT2 table), with a
    smooth line between the 40 one-second forecasts.
 5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). Not developed.
