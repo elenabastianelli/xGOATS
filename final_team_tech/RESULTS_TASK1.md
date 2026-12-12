@@ -256,3 +256,74 @@ non-Düsseldorf match (0.591 → 0.690).
 4. **Blocks C–F could be used in the 0–10 s band only**, where they help (all blocks: 0.866). Not tested yet.
 5. **The Codabench files still need updating**: `forecast_model.py` with the extra variables, a penalty per band and
    threshold 0.40; then `train_final.py`, `check_final.py` and `student.py evaluate`.
+
+### Review of v2: threshold chosen fairly (11 Dec, Mila; Elena's open point 1)
+
+`harness/phase7_task1_threshold_fair.py`. Same v2 (+ B, C per 10-s band chosen inside the training matches). The
+threshold is now also chosen inside the training matches: in each round the 5 training matches (each predicted by a
+model fitted on the other 4) try 0.30–0.50 and the best is applied, unchanged, to the left-out match. "Best" by F1
+only, or by the team rule (relative F1 gain + relative switch-MAE gain over persistence; Codabench grades both).
+The script reproduces Elena's numbers exactly (10 Dec model 0.686 / 2.46; v2 at 0.40 0.695 / 2.64).
+
+| Model | 0–10 s | 10–20 s | 20–30 s | 30–40 s | Total F1 ↑ | Switch MAE ↓ | Team rule ↑ | F1 better than 10 Dec model in | than persistence in |
+|---|---|---|---|---|---|---|---|---|---|
+| Persistence | 0.836 | 0.688 | 0.625 | 0.592 | 0.685 | 2.84 | 0 | – | – |
+| **10 Dec model** (threshold 0.50) | 0.852 | **0.703** | 0.622 | 0.563 | 0.686 | **2.46** | **+0.132** | – | 3/6 |
+| v2, threshold 0.40 fixed from all 6 matches (Elena; not fair) | 0.860 | 0.694 | 0.624 | **0.601** | **0.695** | 2.64 | +0.083 | 3/6 | 6/6 |
+| v2, threshold 0.50 (no threshold tuning) | **0.863** | 0.702 | 0.622 | 0.576 | 0.691 | 2.59 | +0.096 | 4/6 | 4/6 |
+| v2, threshold chosen fairly, by F1 only | 0.861 | 0.696 | 0.612 | 0.584 | 0.689 | 2.64 | +0.074 | 3/6 | 5/6 |
+| v2, threshold chosen fairly, by team rule | 0.861 | 0.699 | 0.620 | 0.573 | 0.688 | 2.64 | +0.074 | 3/6 | 5/6 |
+
+Thresholds chosen fairly: 0.42–0.50 (by F1), 0.44–0.50 (team rule); **0.40 was never chosen**.
+
+**Verdict:**
+- With a fair threshold, v2's F1 gain shrinks from +0.009 to +0.002/+0.003, and v2 is better than the 10 Dec
+  model in only 3 of 6 matches.
+- The J03WMX jump (0.591 → 0.690) depends on 0.40: with a fair threshold it is 0.613–0.633.
+- The switch MAE is worse in every v2 version (2.59–2.64 vs 2.46).
+- By the team rule, **the 10 Dec model stays best (+0.132 vs at most +0.096)**.
+- If the team decides F1 counts most, the fair v2 option is **v2 at threshold 0.50**: F1 0.691 (+0.005, better in
+  4/6), switch MAE 2.59.
+
+### Elena's ideas one at a time on the 10 Dec model, and a fair threshold for every model (11 Dec, Mila; reviewer's E1 + E2)
+
+`harness/phase7_task1_ablation.py`. Step 1: pass in flight (B) and the penalty per 10-s band added one at a time to the
+10 Dec model, threshold 0.50. Step 2: every model also gets a fair threshold (chosen inside the training matches from
+0.20–0.80, by F1 only or by the team rule). E3 (threshold per band) and E4 (model early, persistence late) were not
+tested: Mila and the review agreed they are largely covered by the penalty per band and risk overfitting.
+
+**Step 1: threshold 0.50 (no tuning)**
+
+| Model | 0–10 s | 10–20 s | 20–30 s | 30–40 s | Total F1 ↑ | Switch MAE ↓ | Team rule ↑ | F1 better than 10 Dec in | Switch MAE better in |
+|---|---|---|---|---|---|---|---|---|---|
+| Persistence | 0.836 | 0.688 | 0.625 | 0.592 | 0.685 | 2.84 | 0 | – | – |
+| **10 Dec model** | 0.852 | 0.703 | 0.622 | 0.563 | 0.686 | **2.46** | **+0.132** | – | – |
+| + pass in flight only | 0.862 | **0.706** | 0.619 | 0.561 | 0.688 | 2.49 | +0.125 | 4/6 | 2/6 |
+| + penalty per 10-s band only | 0.853 | 0.696 | **0.625** | 0.577 | 0.688 | 2.60 | +0.087 | 4/6 | 0/6 |
+| + both | **0.863** | 0.702 | 0.622 | **0.576** | **0.691** | 2.59 | +0.096 | 4/6 | 0/6 |
+
+**Step 2: fair threshold (0.20–0.80)**
+
+| Model | Chosen by | Thresholds chosen | Total F1 ↑ | Switch MAE ↓ | Team rule ↑ |
+|---|---|---|---|---|---|
+| 10 Dec model | F1 | 0.28–0.46 | 0.682 | 2.73 | +0.032 |
+| 10 Dec model | team rule | 0.56–0.60 | 0.669 | 2.32 | +0.157 |
+| + pass in flight | F1 | 0.28–0.46 | 0.686 | 2.70 | +0.048 |
+| + pass in flight | team rule | 0.54–0.60 | 0.673 | 2.34 | +0.157 |
+| + penalty per band | F1 | 0.42–0.52 | 0.685 | 2.64 | +0.067 |
+| + penalty per band | team rule | 0.56–0.64 | 0.664 | 2.32 | +0.151 |
+| + both | F1 | 0.42–0.52 | 0.688 | 2.64 | +0.074 |
+| + both | team rule | 0.58–0.62 | 0.669 | 2.32 | +0.158 |
+
+**Verdict:**
+- **Pass in flight** adds a little F1 (+0.002, 4/6 matches) for a small switch cost (2.46 → 2.49).
+- **The penalty per band** adds a little F1 (+0.002) for a larger switch cost (2.46 → 2.60, worse in 6/6 matches).
+- **No version wins both scores.**
+- **A fair threshold does not help F1 for any model.** Chosen by F1, it is unstable (0.28–0.52 across rounds) and
+  F1 is lower than at 0.50.
+- **Chosen by the team rule, the threshold moves ABOVE 0.50 (0.54–0.64)**, so E1's wider range mattered. This
+  improves the switch MAE (2.32–2.34, better in 4/6) but pushes F1 below persistence (0.664–0.673). It is the same
+  trade-off as idea A on 10 Dec.
+- **Threshold 0.50 stays the balanced choice.**
+- **Proposal: keep the 10 Dec model.** If the team decides F1 counts most: 10 Dec + both at 0.50 (0.691 / 2.59).
+  If the switch count counts most: 10 Dec model with a fair team-rule threshold (0.669 / 2.32; F1 below persistence).
