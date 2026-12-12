@@ -8,7 +8,10 @@ Blocks (all from the view of the team on the ball at the cutoff, P; the other te
                 measured on our tracking), opponents in the lane to P's first possible receiver
                 (Anzer & Bauer 2022 receiver idea; Merckx et al. 2021 lane)
   C  counter    counter-pressing: how recently P won the ball, D players near the ball and closing in (Bauer & Anzer 2021)
-  D  options    P teammates free to receive: lane not blocked and no opponent within 3 m (Merckx et al. 2021)
+  D  options    P teammates free to receive: lane not blocked and no opponent within 3 m. Lane width from Merckx
+                et al. 2021 (App. A, note 3); the 40 m radius, the 3 m "free" distance and "blocked = at least
+                one opponent in the lane" are our choices (the paper counts the defenders in the lane, and treats
+                every teammate as an option)
   E  shape      length, width and height of both teams, D's defensive line, players behind / ahead of the ball
   E2 pca        per team, PCA of the outfield positions: spread along the main and second axis (m), alignment of
                 the main axis with the pitch length
