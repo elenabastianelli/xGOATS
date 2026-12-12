@@ -148,8 +148,10 @@ Baseline (always "no"): **shots 672 points, fouls 696 points**.
 
 - **Shots (attacked goal):** predicted 0.09 → 0.26 by quintile, actual 0.16 → 0.23.
   - Slope 0.68: a little over-confident.
-  - The largest predicted probability is 0.45 (one window), so the 0.5 needed for a "yes" is essentially never
+  - For this model, the largest predicted probability is 0.45 (one window), so the 0.5 needed for a "yes" is never
     reached.
+  - Across all 54 configurations, 32 go above 0.5 in at least one window. Those are the few "yes" answers in the
+    tables above (1–2 per configuration), and they were mostly wrong.
 - **Class weighting (correction 2) confirmed:** without the prior correction, I1 gave p > 0.4 to **220 of 284**
   windows, whose actual shot rate was 16 %. After the correction: 2 windows.
 - **Fouls:** predictions stay between 0.10 and 0.20 with no relation to the actual rate (negative slope).
@@ -174,7 +176,8 @@ Phase F (new Codabench files) is not needed: `event_model.py` stays at the offic
 
 1. **Do event-specific features with class-imbalance treatment beat the baseline?**
    - Not with the tested features and models.
-   - The shot clues toward the attacked goal carry a weak, consistent ranking signal (AUC ≈ 0.58, AP 0.25 vs 0.16).
+   - The shot clues toward the attacked goal carry a weak ranking signal (AUC ≈ 0.58, AP 0.25 vs 0.16). Per match
+     (M2, 1-s windows) it is above 0.5 in 4 of 6 matches, equal in 1 and below in 1 (0.46–0.75).
      But the scoring rewards a "yes" only above 50 %, and no situation we can describe reaches that.
    - Class weighting with corrected probabilities behaves like the plain model. A tuned threshold is unstable.
 2. **Does physical load add information?**

@@ -11,7 +11,8 @@ models with **one command**.
 >   `python paths.py` to see what is found. Details in section 5, "Where is the match data?".
 > - **The Codabench test leaderboard is not a fair test of these weights.** It scores J03WPY, one of our 6 training
 >   matches. For a fair upload there, train without it: `python harness/train_final.py --exclude J03WPY`.
-> - **Task 3 (shots and fouls, optional): official baseline, not developed.** We always answer "no shot, no foul".
+> - **Task 3 (shots and fouls, optional): official baseline.** We always answer "no shot, no foul". We tested our
+>   own models (`RESULTS_TASK3.md`); none beat the baseline consistently, so we keep it.
 
 ## 1. What we did, in 5 lines
 
@@ -22,7 +23,9 @@ models with **one command**.
    **logistic regression, one per second: load first, then the other TT2 variables + 3 lagged variables**.
 4. **Task 2 (pitch control):** final model: **the TT2 Ridge WITH load** (load first; step S5 of the TT2 table), with a
    smooth line between the 40 one-second forecasts.
-5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). Not developed.
+5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). We tested small
+   logistic regressions (54 configurations, each match left out once). None beat the baseline overall and in at
+   least 4 of 6 matches. Details in `RESULTS_TASK3.md`.
 
 **Load first (staff feedback):** both final models list the physical load as their first variables, and section 2
 shows what load does alone and what each other group adds after it.
