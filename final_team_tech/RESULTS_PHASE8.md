@@ -152,3 +152,24 @@ Those 20 windows alone move the Task 2 MAE from 8.43 (ours) to 8.37 (kit). So "l
   - Andrienko pressing intensity above 35;
   - pitch control near the ball of at least 0.5;
   - the nearest defender's speed above 1 m/s.
+
+## Mixes with the staff baseline (`harness/build_staff_features.py`, `harness/phase8_hybrid.py`)
+
+The staff baseline is the starting kit's model: 44 summaries of the last 40 s in 4 blocks of 10 s, Ridge with α = 10, Home if ≥ 0.5. "Near 0.5" is the share of seconds whose forecast is within 0.1 of the threshold.
+
+| Model | F1 | Switch MAE | Predicted switches | Near 0.5 |
+|---|---|---|---|---|
+| S0 staff baseline, kit recipe (α = 10) | 0.599 | 2.33 | 1.22 | 0.22 |
+| S0b the same, α chosen inside the training matches | 0.539 | 2.45 | 0.55 | 0.58 |
+| H1 staff + our variables (linear, Home view) | 0.618 | 2.35 | 0.84 | 0.40 |
+| H1o staff recipe, our variables only | 0.664 | 2.44 | 1.00 | 0.24 |
+| L1 our variables, linear on the kept share | 0.690 | 2.51 | 0.67 | 0.27 |
+| O our model, R2 + offside (logistic) | 0.688 | 2.44 | 1.01 | 0.24 |
+| O+S our model + the staff variables | 0.629 | 2.29 | 1.53 | 0.19 |
+
+**The staff's switch counts carry no information about the window.**
+- Shuffling the staff's predicted counts across windows gives the same MAE: 2.333 against 2.334.
+- The correlation between predicted and real counts is +0.07 for the staff model and +0.13 for ours.
+- The staff's lower MAE comes from predicting more changes (1.22 against 1.01) and fewer windows with none (34 % against 59 %). That follows from a weak penalty: with α chosen inside the training matches, the same model gives 2.45.
+
+**O+S beats the staff baseline on both metrics** (F1 in 5/6 matches, MAE in 4/6). It does so by the same mechanism, more changes from noisier forecasts, and it loses 0.06 F1 against our model. The two-part model (0.684 / 2.02) is better than O+S on both metrics.
