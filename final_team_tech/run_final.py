@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NEEDED = ["forecast_model.py", "control_model.py", "event_model.py", "tt2_features.py", "final_weights.npz"]
+NEEDED = ["forecast_model.py", "control_model.py", "event_model.py", "tt2_features.py", "t1_extra_features.py",
+          "two_step.py", "final_weights.npz", "task1_two_step.npz"]
 
 
 def step(n, text):
@@ -58,7 +59,7 @@ if not (data / "manifest.json").exists():
 missing = [f for f in NEEDED if not (sub / f).exists()]
 if missing:
     stop(f"these files are missing from submission/: {', '.join(missing)}")
-print(f"  starting kit: {kit}\n  public data:  {data}\n  our models:   {sub} (5 files, all present)")
+print(f"  starting kit: {kit}\n  public data:  {data}\n  our models:   {sub} ({len(NEEDED)} files, all present)")
 
 step(3, "running our final models on the public match, as Codabench does (about 2 minutes)")
 run = subprocess.run([sys.executable, str(kit / "student.py"), "evaluate", "--data", str(data),

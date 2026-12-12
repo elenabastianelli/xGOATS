@@ -1,21 +1,30 @@
-"""Task 1 (final, 10 Dec; load as the first columns): direct logistic regression, one per second (40). Variables: load first
-(effort40 of the team on the ball and of the defending team), the other 16 TT2 variables + 3 lagged variables (pressure, ball progress and control: now minus 3 s ago), all from the history up to the
-cutoff. Probability >= 0.5 -> the team on the ball at the cutoff keeps that second; each second repeated for 25
-frames. Weights: final_weights.npz (harness/train_final.py)."""
+"""Task 1 (final, 12 Dec): two-step model (two_step.py). Part A, "where": 40 logistic regressions, one per second,
+give the probability that the team on the ball at the cutoff keeps each second. Variables: load first (effort40 of the
+team on the ball and of the defending team), then the first 6 principal components of the other 24 variables (game
+state, zone, pressing, support, ball movement, change over the last 3 s, pass in flight), then the ball carrier's role.
+Part B, "how many": N = round(k x possession changes per minute of play over the last 10 minutes). Part C: the keep/lose
+sequence with exactly N changes that is right on the most seconds on average. All from the history up to the cutoff;
+nothing is kept between calls. Weights: task1_two_step.npz (harness/train_two_step.py); the variant (PCA or not, load
+or not, role or not) is written in that file."""
 from pathlib import Path
 import numpy as np
-from tt2_features import cutoff_features, lagged_features, logistic_predict
+from tt2_features import cutoff_features, lagged_features
+from t1_extra_features import extra_features
+import two_step as ts
 
 
 class ForecastModel:
     def __init__(self, submission_dir):
-        with np.load(Path(submission_dir) / "final_weights.npz", allow_pickle=False) as w:
+        with np.load(Path(submission_dir) / "task1_two_step.npz", allow_pickle=False) as w:
             self.w = {k: w[k] for k in w.files}
+        self.names = ts.names_of(self.w)
 
     def predict(self, tracking):
         f = cutoff_features(tracking)
-        values = {**f, **lagged_features(f, tracking)}
-        keep = logistic_predict(self.w, "task1", values) >= float(self.w["task1_threshold"])
         p0 = int(f["p0"])
-        labels = np.where(keep, p0, 3 - p0)
-        return np.repeat(labels, 25).astype(np.int64)
+        values = {**f, **lagged_features(f, tracking), **extra_features(tracking, p0, f["time_since_switch"]),
+                  **ts.carrier_role(tracking, p0)}
+        raw = {b: np.array([[values[n] for n in names]], dtype=float) for b, names in self.names.items()}
+        q = ts.probabilities(ts.design(raw, self.w), self.w)
+        keep = ts.decode(q, [ts.n_changes(ts.tempo(tracking), self.w)])
+        return ts.frame_labels(keep, [p0])[0]
