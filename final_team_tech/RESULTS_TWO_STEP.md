@@ -101,9 +101,13 @@ By match (F1 / switch error):
 ## 3. The packages and the checks (all local)
 
 `harness/make_two_step_packages.py` builds one zip per variant in `outputs/packages/` (not in git). Every zip has the
-same code and the same Task 2 weights; only `task1_two_step.npz` changes. Each zip was run with the kit's own ingestion
-program on the public match, and the zips trained without J03WPY also on J03WPY. Task 2 is identical in all zips
-(J03WMX: 3.93 / 7.71 / 8.32 / 8.61).
+same code; `task1_two_step.npz` says which variant it is. The zips trained without J03WPY are trained without it for
+**both** tasks: their Task 2 weights come from `python harness/train_final.py --exclude J03WPY`. Each zip was run with
+the kit's own ingestion program on the public match, and the zips trained without J03WPY also on J03WPY.
+
+Task 2 is the same in the 4 zips of each group:
+- on J03WMX: 3.93 / 7.71 / 8.32 / 8.61 for the 6-match zips, and 3.93 / 7.66 / 8.17 / 8.51 for the zips without J03WPY;
+- on J03WPY, zips without J03WPY: 4.28 / 8.79 / 9.90 / 11.50, as on 10 Dec.
 
 | Zip | For | J03WMX (public, in-sample*) F1 / error | J03WPY (Model Testing match) F1 / error |
 |---|---|---|---|

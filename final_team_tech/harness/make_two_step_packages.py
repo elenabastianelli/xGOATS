@@ -1,8 +1,10 @@
 """
 [TWO-STEP, 12 Dec] Build one Codabench zip per Task 1 variant, and check each one with the kit's own programs.
 
-Every package has the same code (submission/*.py) and the same Task 2 weights (final_weights.npz); only
-task1_two_step.npz changes (it says which variant it is). Weights from harness/train_two_step.py.
+Every package has the same code (submission/*.py); task1_two_step.npz says which variant it is (weights from
+harness/train_two_step.py). Task 2 weights (final_weights.npz): submission/final_weights.npz for the 6-match packages,
+outputs/final_weights_without_J03WPY.npz (harness/train_final.py --exclude J03WPY) for the packages without J03WPY, so
+that both tasks are scored fairly on the Model Testing match.
   outputs/packages/<variant>.zip                   trained on all 6 matches   -> Final Evaluation (16-18 Dec)
   outputs/packages/<variant>_without_J03WPY.zip    trained without J03WPY     -> Model Testing (scores J03WPY)
 Checks: the kit's ingestion + scoring on the public match J03WMX (in-sample for the 6-match packages: it only shows the
@@ -81,6 +83,8 @@ if __name__ == "__main__":
             folder.mkdir(parents=True)
             for f in FILES:
                 shutil.copy(SUB / f, folder / f)
+            if suffix:                                  # Task 2 also trained without J03WPY
+                shutil.copy(ROOT / "outputs" / f"final_weights{suffix}.npz", folder / "final_weights.npz")
             shutil.copy(ROOT / "outputs" / "two_step" / f"{name}.npz", folder / "task1_two_step.npz")
             with zipfile.ZipFile(OUT / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:   # = student.py package
                 for f in sorted(folder.iterdir()):
