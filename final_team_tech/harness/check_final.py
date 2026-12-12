@@ -1,11 +1,13 @@
 """
-FINAL_PLAN Phase 6 + code review (10 Dec): acceptance tests of the FINAL submission (submission/ + final_weights.npz).
+FINAL_PLAN Phase 6 + code review (10 Dec; Task 1 = two-step model since 12 Dec): acceptance tests of the FINAL submission
+(submission/ + final_weights.npz for Task 2 + task1_two_step.npz for Task 1).
 
 1. Training = Codabench: for J03WMX and J03WQQ the kit's own ingestion program (what the server runs) predicts every
    window with our submission files; the predictions must equal those computed in the harness from the window table
-   with the same weights (Task 1 labels exactly; Task 2 within 1e-9).
+   with the same weights (Task 1 labels exactly, through two_step.py: probabilities, count, decoding; Task 2 within 1e-9).
 2. Nothing uses the future: at tricky cutoffs (restarts, start of a half, just after a possession change, an event
-   becoming available exactly at the cutoff), every final variable and every output must be identical when (a) all
+   becoming available exactly at the cutoff), every final variable (TT2 variables, pass in flight, carrier's role,
+   10-minute tempo) and every output must be identical when (a) all
    data after the cutoff are scrambled and (b) the match is cut at the cutoff before prefix().
 3. Formats: Task 1 int (1000,) in {1, 2}; Task 2 finite (1000, 2) in [0, 1], rows sum to 1; Task 3 int (2,) in {0, 1, 2}.
 4. Repeatable: the same window twice -> identical outputs.  5. No memory between calls: A, B, A -> same A.
@@ -25,8 +27,11 @@ from paths import CODABENCH_DIR, KIT_DIR as KIT  # noqa: E402  (folders outside 
 SUB = ROOT / "submission"
 sys.path.insert(0, str(SUB)); sys.path.insert(0, str(KIT / "ingestion_program")); sys.path.insert(0, str(ROOT / "harness"))
 import tt2_features as tf  # noqa: E402
+import t1_extra_features as tx  # noqa: E402
+import two_step as ts  # noqa: E402
 from history import prefix  # noqa: E402
 import harness as hs  # noqa: E402
+import train_two_step as tt  # noqa: E402  (window table + pass in flight + role + tempo)
 _s = importlib.util.spec_from_file_location("kit_ingestion", KIT / "ingestion_program" / "ingestion.py")
 ingestion = importlib.util.module_from_spec(_s); _s.loader.exec_module(ingestion)
 from forecast_model import ForecastModel  # noqa: E402
@@ -34,6 +39,7 @@ from control_model import ControlModel  # noqa: E402
 from event_model import EventModel  # noqa: E402
 
 W = dict(np.load(SUB / "final_weights.npz"))
+W1 = dict(np.load(SUB / "task1_two_step.npz"))
 FAIL = []
 OUT = ROOT / "outputs" / "check_final"
 
@@ -42,10 +48,9 @@ def harness_predictions(D, rows):
     # the same models applied with plain NumPy to the window table (the training path)
     values = {n: hs.col(D, n)[rows] for n in D["names"]}
     p0 = D["p0"][rows].astype(int)
-    x = np.column_stack([values[n] for n in W["task1_features"]])
-    x = np.where(np.isfinite(x), x, W["task1_median"])
-    prob = 1 / (1 + np.exp(-np.clip(((x - W["task1_mean"]) / W["task1_scale"]) @ W["task1_coef"].T + W["task1_intercept"], -30, 30)))
-    lab = np.repeat(np.where(prob >= 0.5, p0[:, None], 3 - p0[:, None]), 25, axis=1)
+    q = ts.probabilities(ts.design({b: tt.RAW[b][rows] for b in tt.RAW}, W1), W1)
+    n = np.array([ts.n_changes(t, W1) for t in tt.TEMPO[rows]])
+    lab = ts.frame_labels(ts.decode(q, n), p0)
     s = np.where(p0 == 1, 1.0, -1.0)
     cols = {"control_now": values["control_home_now"] - 0.5, "home_on_ball": s}
     for f, mu in zip(W["task2_centre_names"], W["task2_centre_values"]):
@@ -63,7 +68,7 @@ def harness_predictions(D, rows):
 
 
 # ---------------------------------------------------------------- 1. training = Codabench
-D = hs.load()
+D = tt.D                                                # hs.load() + pass in flight, role, tempo columns
 if OUT.exists():
     shutil.rmtree(OUT)
 for match in ("J03WMX", "J03WQQ"):
@@ -112,7 +117,9 @@ for match in ("J03WQQ", "J03WOH"):
             outs = []
             for variant in (base, prefix(scrambled, c), prefix(cut_first, c)):
                 f = tf.cutoff_features(variant)
-                feats = {**f, **tf.lagged_features(f, variant)}
+                p0 = int(f["p0"])
+                feats = {**f, **tf.lagged_features(f, variant), **tx.extra_features(variant, p0, f["time_since_switch"]),
+                         **ts.carrier_role(variant, p0), "tempo_10min": ts.tempo(variant)}
                 outs.append((feats, fm.predict(variant), cm.predict(variant), em.predict(variant)))
             ref = outs[0]
             for o in outs[1:]:

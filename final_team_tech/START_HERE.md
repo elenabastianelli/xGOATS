@@ -10,7 +10,8 @@ models with **one command**.
 >   through `paths.py`: put the folders next to the repository folder, or set environment variables. Run
 >   `python paths.py` to see what is found. Details in section 5, "Where is the match data?".
 > - **The Codabench test leaderboard is not a fair test of these weights.** It scores J03WPY, one of our 6 training
->   matches. For a fair upload there, train without it: `python harness/train_final.py --exclude J03WPY`.
+>   matches. For a fair upload there, use the zips trained without it: `outputs/packages/*_without_J03WPY.zip`
+>   (`python harness/make_two_step_packages.py`; see `RESULTS_TWO_STEP.md`).
 > - **Task 3 (shots and fouls, optional): official baseline.** We always answer "no shot, no foul". We tested our
 >   own models (`RESULTS_TASK3.md`); none beat the baseline consistently, so we keep it.
 
@@ -19,8 +20,12 @@ models with **one command**.
 1. We took our **Team Tech 2 models** and moved them to the **Codabench rules**: only NumPy, the official data
    format, and the official forecast windows (40 s with the ball in play before and after each cutoff).
 2. We checked that our data is **identical** to the official public data and that our models **never use the future**.
-3. **Task 1 (possession):** we tested the ideas from our plan (tuning, other models, lagged variables). Final model:
-   **logistic regression, one per second: load first, then the other TT2 variables + 3 lagged variables**.
+3. **Task 1 (possession):** we tested the ideas from our plan (tuning, other models, lagged variables, new variables).
+   Final model (12 Dec): **two steps. WHERE: logistic regression, one per second (load first, then 6 principal
+   components of the other variables, then the ball carrier's role). HOW MANY: the tempo of the last 10 minutes.**
+   It beats the staff recipe retrained on our matches in 6 of 6 matches on both measures. Against the staff baseline
+   as shipped in the kit (trained on half of J03WMX), on the 5 matches it did not see: F1 better in 4, switch error
+   better in 5. The exception is J03WPY, the Model Testing match: F1 0.611 vs 0.656 (`RESULTS_TWO_STEP.md`, 2b).
 4. **Task 2 (pitch control):** final model: **the TT2 Ridge WITH load** (load first; step S5 of the TT2 table), with a
    smooth line between the 40 one-second forecasts.
 5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). We tested small
@@ -46,9 +51,14 @@ windows. That's the fair test.
 | Mean switches (baseline: always predict the average number of changes) | 0.542 | **1.96** |
 | Staff baseline (from the starting kit) | 0.599 | 2.33 |
 | TT2 model (Ridge, WITH load) | **0.686** | 2.60 |
-| **FINAL model** (logistic + 3 lagged variables, WITH load) | **0.686** | 2.46 |
+| 10 Dec model (logistic + 3 lagged variables, WITH load) | 0.686 | 2.46 |
+| **FINAL model, 12 Dec** (two steps: where + how many, WITH load first) | **0.695** | **1.86** |
 
-**In words:** the final model keeps the best F1 and counts possession changes better than TT2 (2.46 vs 2.60).
+**In words:** the 10 Dec model kept the best F1 and counted changes better than TT2 (2.46 vs 2.60), but it still
+predicted about 1 change per window (real: 2.84). The final model adds a second step: the tempo of the last 10
+minutes says how many changes to expect, and the logistic regressions say where. Best F1 and best switch error, both
+better than the staff baseline in 6 of 6 matches. Details, the 4 variants (with/without load, PCA or not) and the
+checks: `RESULTS_TWO_STEP.md`. The graph and the tables below this one describe the 10 Dec model.
 
 ### Task 2, pitch control (error in percentage points, lower = better)
 
@@ -94,6 +104,9 @@ will have the ball or the space. Once the game state is known, load adds a littl
 ![Load with and without](figures/load_with_without.png)
 
 - **Task 1:** load helps a little (switch error 2.46 WITH vs 2.53 WITHOUT, better in 6 of 6 matches) → **kept**.
+  In the final two-step model (12 Dec) the switch error no longer depends on load (the count comes from the tempo),
+  and load changes F1 by −0.003 (0.695 WITH vs 0.698 WITHOUT; WITH is better in 2 of 6 matches): noise level → **kept
+  first** (team decision). The defending team's load lowers the chance of keeping the ball in the first 10 s.
 - **Task 2:** load makes it slightly worse (8.53 WITH vs 8.39 WITHOUT, over 0–40 s; WITH is better in 1 of 6
   matches) → **kept anyway** (team decision, 10 Dec evening). The course's Task 2 question is how much future control
   effort "buys", so the submitted model must contain load to answer it; the cost is 0.14 percentage points.
@@ -136,8 +149,8 @@ prints the scores. It trains nothing and changes no file.
 
 ```
   Task 1, possession
-    Macro F1 ................................ 0.678   (higher = better)
-    Switch-count error ...................... 2.88    (lower = better)
+    Macro F1 ................................ 0.686   (higher = better)
+    Switch-count error ...................... 2.28    (lower = better)
   Task 2, pitch control: error in percentage points (lower = better)
     0-10 s 3.93 | 10-20 s 7.71 | 20-30 s 8.32 | 30-40 s 8.61
 ```
@@ -195,6 +208,7 @@ Physical effort: how much the players accelerated and decelerated in the last 40
 | `paths.py` | Where the files outside git are (match data, starting kit, public data) |
 | `figures/` | The graphs on this page |
 | `submission/` | **What we upload to Codabench**: the final models (Task 1, Task 2, Task 3 baseline) and their weights |
+| `RESULTS_TWO_STEP.md` | The final Task 1 model (two steps), its 4 variants, the zips and the checks |
 | `RESULTS_TASK1.md`, `RESULTS_TASK2.md` | Every test and number, with the problems found |
 | `RESULTS_PHASE1.md` | The Codabench setup checks (data identical, no future used) |
 | `converter/` | Turns the 6 DFL matches into the Codabench format and checks them against the official data |

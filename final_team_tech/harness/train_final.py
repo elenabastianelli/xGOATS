@@ -1,6 +1,10 @@
 """
 FINAL_PLAN Phase 6: fit the final models on all 6 matches and save the Codabench weights.
 
+12 Dec: the final Task 1 model is now the two-step model (submission/two_step.py, weights task1_two_step.npz from
+harness/train_two_step.py). The Task 1 part of final_weights.npz below is the 10 Dec model: still written, for
+comparison, but no longer used by forecast_model.py. control_model.py (Task 2) still uses final_weights.npz.
+
   Task 1  direct logistic regression, one per second (40), target = "the team on the ball at the cutoff keeps the
           majority of the second"; variables = LOAD FIRST, then the other 16 TT2 variables + 3 lagged variables;
           threshold 0.5

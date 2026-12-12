@@ -1,10 +1,10 @@
 # xGOATs Final Team Tech: working folder
 
-**Final models (10 Dec, in `submission/`; load first and kept in both models):**
+**Final models (in `submission/`; load first and kept in both models; Task 1 = two-step model since 12 Dec):**
 
 | Task | Final model |
 |---|---|
-| 1. Possession | Direct logistic regression, one per second: load first (effort_P, effort_D), the other TT2 variables + 3 lagged variables; threshold 0.5 |
+| 1. Possession | Two-step model (`two_step.py`, weights `task1_two_step.npz`, see `RESULTS_TWO_STEP.md`): 40 logistic regressions (load first, then 6 principal components of the other 24 variables, then the ball carrier's role) say WHERE the changes are likely; k × tempo of the last 10 minutes says HOW MANY; exact decoding with that many changes. 0.695 / 1.86 (each match left out once). The 10 Dec model (logistic, threshold 0.5) is kept in `final_weights.npz` for comparison only |
 | 2. Pitch control | Ridge, TT2 step S5 = all TT2 variables WITH load (effort_home, effort_away first); smooth (interpolated) output |
 | 3. Shots and fouls | Official baseline [0, 0] |
 
@@ -24,7 +24,8 @@ Upload file: build it with the starter kit's own `package` command (see below); 
 | `RESULTS_PHASE1.md` | Phase 1 results |
 | `RESULTS_TASK1.md`, `harness/phase2_task1.py` | Phase 2 (Task 1) results and script |
 | `RESULTS_TASK2.md`, `harness/phase3_*.py`, `harness/phase4_*.py` | Task 2 results, load analysis |
-| `submission/` | The Codabench files with the **final models** (`final_weights.npz`); the 8 Dec version is in `reference_tt2/` |
+| `submission/` | The Codabench files with the **final models** (`task1_two_step.npz` for Task 1, `final_weights.npz` for Task 2); the 8 Dec version is in `reference_tt2/` |
+| `RESULTS_TWO_STEP.md`, `harness/build_two_step_features.py`, `harness/train_two_step.py`, `harness/make_two_step_packages.py` | Final Task 1 model (12 Dec): tempo + role variables, the 4 variants checked fairly, final weights, one zip per variant (`outputs/packages/`, local kit runs) |
 | `harness/train_final.py`, `harness/check_final.py` | Final models fitted on all 6 matches (`--exclude J03WPY`: on 5, for a fair Codabench test leaderboard); acceptance tests of the final submission |
 | `harness/load_first.py` | The final models with the variable groups added one at a time, load first, plus the final models without load |
 | `paths.py` | The folders outside git (match data, starting kit, public data, converted matches); environment variables override them |
@@ -48,7 +49,13 @@ python harness/build_windows.py              # window table (about 1 min)
 python harness/harness.py                    # baselines + starting model, official scoring
 
 # final models (all 6 matches) and their acceptance tests
-python harness/train_final.py                # -> submission/final_weights.npz
+python harness/train_final.py                # -> submission/final_weights.npz (Task 2; its Task 1 part is the 10 Dec model, unused)
+python harness/build_t1_extra.py             # pass in flight for every window
+python harness/build_two_step_features.py    # tempo of the last 10 min + carrier role for every window
+python harness/train_two_step.py --evaluate  # the 4 Task 1 variants, each match left out once
+python harness/train_two_step.py             # -> submission/task1_two_step.npz (official) + outputs/two_step/
+python harness/train_two_step.py --exclude J03WPY   # -> outputs/two_step/*_without_J03WPY.npz (test leaderboard)
+python harness/make_two_step_packages.py     # one zip per variant in outputs/packages/ + local kit runs
 python harness/train_final.py --exclude J03WPY   # -> outputs/final_weights_without_J03WPY.npz (test leaderboard)
 python harness/check_final.py                # training = Codabench, future scrambled, formats, repeatable, no memory
 python harness/load_first.py                 # load-first table (about 10 min) -> outputs/load_first/

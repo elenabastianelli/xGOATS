@@ -75,6 +75,8 @@ The model has two parts:
 
 **The variables do not predict the number of changes.** The LAD count has correlation −0.15 with the real count in the left-out matches. The gain in switch MAE comes from predicting a typical number of changes (the median, 2) instead of about 1. The staff baseline (2.33) works the same way.
 
+> **Correction (12 Dec, late evening; `RESULTS_TWO_STEP.md`, section 5).** The −0.15 is an artifact of leaving each match out: a constant count (the training median) gets −0.16 too, because the median moves with the left-out match (3 when J03WR9 is left out, 2 otherwise). The LAD on many variables does not beat the median, but one variable does: the tempo of the last 10 minutes (count = k × changes per minute of play), switch MAE 1.86 vs 2.02. This is the count of the final Task 1 model.
+
 ## Task 2 (`harness/phase8_task2_tests.py`)
 
 Control MAE in pp for each 10-s band and over 0–40 s:
