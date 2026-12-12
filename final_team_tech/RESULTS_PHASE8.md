@@ -90,3 +90,65 @@ Control MAE in pp for each 10-s band and over 0–40 s:
 | Load 10 s + control with offside | 3.89 | 8.21 | 10.01 | 11.68 | 8.45 | 3/6 |
 
 The last-10-s load (ball in play) is the best measure, but the gain over no load is small: 0.02 pp, better in 3 of 6 matches.
+
+## Evening of 12 Dec: possession target, contact, offside, fewer groups
+
+### How the possession target is assigned (`harness/phase8_possession_check.py`)
+
+The check covers 458 possession changes inside the long in-play spells.
+
+- **The flag changes at the touch.** At the change frame, the nearest player of the team that wins the ball is 0.6 m from it (median). The nearest player of the team that loses it is 2.4 m away.
+- **The delay is small.** In 89 % of changes, a player of the new team was already nearest to the ball (within 2 m) just before the flag. That lead is 0.2 s at the median and 0.7 s at the 90th percentile. This is negligible at the 1-s scale of the forecast, so there is nothing to add for it.
+- **Most changes happen on a moving ball.** In 64 % of changes the ball moves faster than 5 m/s: an interception or a loose pass, not a duel with the ball at the feet.
+- **Window rule.** Windows are cut so that the ball stays in play for the 40 s after the cutoff (and the 40 s before). So the target never contains a throw-in, foul, offside or goal. The ball variables `near_touchline`, `near_goalline` and `out_soon` describe a ball about to go out, which never happens inside a window.
+
+### Contact with the ball, in football terms (`harness/phase8_task1_tests3.py`, football check)
+
+| At the cutoff | Share of windows | A change within 2 s | Within 10 s | Other team on the ball at 40 s |
+|---|---|---|---|---|
+| All windows | 100 % | 11 % | 37 % | 41 % |
+| Opponent nearest to the ball (< 2 m) | 3 % | 63 % | 90 % | 42 % |
+| An opponent within 2 m of the carrier | 12 % | 32 % | 67 % | 39 % |
+| Nearest opponent 2–5 m from the carrier | 27 % | 20 % | 51 % | 40 % |
+| Nearest opponent > 5 m from the carrier | 61 % | 3 % | 26 % | 41 % |
+
+Contact strongly predicts a change in the next seconds. By 40 s it predicts nothing: the other team has the ball in about 41 % of windows whatever the situation at the cutoff.
+
+### Task 1 tests (reference M1 = 0.688 / 2.49)
+
+| Test | F1 (better than M1 in n/6) | Switch MAE (n/6) | Predicted switches |
+|---|---|---|---|
+| R1 without proximity & pressing, support area, ball movement | **0.694** (5/6) | 2.50 (2/6) | 0.79 |
+| R2 without the 3 out-of-play ball variables only | 0.691 (3/6) | 2.45 (5/6) | 0.95 |
+| K1 + contact with the ball | 0.688 (3/6) | 2.48 (5/6) | 1.02 |
+| K2 load of the 3 opponents nearest the carrier, last 10 s, instead of team load | 0.689 (4/6) | 2.56 (1/6) | 1.01 |
+| K2b team load + the same | 0.688 (4/6) | 2.50 (3/6) | 1.00 |
+| K2c 3 nearest opponents, 40 s, instead of team load | 0.692 (4/6) | 2.54 (3/6) | 1.03 |
+| K3 + offside position of teammates | 0.687 (1/6) | 2.45 (6/6) | 0.99 |
+| K4 K1 + K2b + K3 | 0.686 (1/6) | 2.48 (3/6) | 1.09 |
+| R2 + K3 | 0.688 (3/6) | **2.44** (6/6) | 1.01 |
+| R2 + K1 + K3 | 0.689 (4/6) | 2.46 (3/6) | 1.07 |
+| R1 + K3 | 0.692 (6/6) | 2.49 (2/6) | 0.88 |
+
+**About R1.** The three groups were removed after seeing these results on all 6 matches, so 0.694 is a little optimistic. Group selection done inside the training matches only gave 0.669–0.673.
+
+**About R2.** R2 follows from the window rule, not from the results.
+
+**About K3.** Teammates are in an offside position in 21 % of windows. Within 30 m of the ball the share is 4 %, and among the free passing options it is 1.5 %.
+
+### Correction: the two "last 10 s" load measures (Task 2)
+
+Ours (`effort10_*`) and Mila's L1 are the same sum of |acceleration|. The 40 s before every cutoff are always in play, so dead-ball frames play no part. The two measures differ in only 20 windows: 10 in J03WMX and 10 in J03WQQ, both for the away team. There the tracking has a position jump of one player. Ours drops the jump; the kit's acceleration keeps it, which adds 2 to 14 to the load.
+
+Those 20 windows alone move the Task 2 MAE from 8.43 (ours) to 8.37 (kit). So "last 10 s" is no better than "no load" (8.39). The robust result is that the 40-s load is worse than no load (8.53, worse in 5/6).
+
+### Merckx et al. 2021 (`../State-of-the-art/merckx-mlsa21-pressing.pdf`)
+
+- **Lane width.** The paper gives d/4 under 10 m and 5 m above (App. A, note 3, p. 14). Our code matches, including the jump at 10 m.
+- **Our own choices.** The 40 m radius, the 3 m "free" distance and "blocked = at least one opponent in the lane" are not in the paper. The paper treats every teammate as an option and counts the defenders in the lane. Its only 3 m feature is the number of defenders within 3 m of the ball.
+- **Pressing thresholds in the paper (§3.1).** A pressing frame needs all of these:
+  - the nearest defender within 4 m of the ball;
+  - the nearest attacker within 1.5 m, and closer to the ball than any defender;
+  - Andrienko pressing intensity above 35;
+  - pitch control near the ball of at least 0.5;
+  - the nearest defender's speed above 1 m/s.

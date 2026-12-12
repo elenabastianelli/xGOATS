@@ -107,3 +107,60 @@ def phase8_features(tracking, p0):
     f["control_home_offside"] = float(np.nanmean(shares)) if np.isfinite(shares).any() else np.nan
     f["control_P_offside"] = f["control_home_offside"] if P == "Home" else 1 - f["control_home_offside"]
     return f
+
+
+# ---------------------------------------------------------------- second set (asked by Elena, 12 Dec evening)
+"""
+  Contact with the ball   distance from the ball carrier to the nearest opponent; opponents within 2 m of the carrier;
+                          1 if the player nearest to the ball (within 2 m) is an opponent (the opponent already has
+                          the ball physically while the flag still says P: in 89 % of changes this happens just before
+                          the flag, median 0.2 s); distance from the carrier to the ball
+  Load of the nearest     the 3 opponents nearest to the ball carrier (any role): mean effort over the last 10 s and
+  opponents               over 40 s
+  Offside of teammates    teammates of the carrier in an offside position: all of them; those within 30 m of the ball;
+                          those among the free passing options (lane free and no opponent within 3 m, as block D)
+"""
+from t1_extra_features import MARK_DIST, OPTIONS_RADIUS, lane_count  # noqa: E402
+
+NAMES2 = ["d_opp_carrier", "opp_within_2m", "opponent_on_ball", "carrier_ball_dist",
+          "opp3_effort10", "opp3_effort40",
+          "offside_mates", "offside_mates_30m", "offside_open_options"]
+
+
+def phase8_features2(tracking, p0):
+    active = np.asarray(tracking["active"]).astype(bool)
+    xy = {"Home": np.asarray(tracking["home"], float), "Away": np.asarray(tracking["away"], float)}
+    c = len(active) - 1
+    P = "Home" if p0 == 1 else "Away"
+    D = "Away" if P == "Home" else "Home"
+    sign = attack_sign(xy[P], xy[D])
+    f = {n: np.nan for n in NAMES2}
+    lo = max(c + 1 - BALL_LOOKBACK, 0)
+    ball = clean_ball(np.asarray(tracking["ball"], float)[lo:], active[lo:])[-1]
+    own_i = np.flatnonzero(np.isfinite(xy[P][c]).all(axis=1))
+    opp_i = np.flatnonzero(np.isfinite(xy[D][c]).all(axis=1))
+    own, opp = xy[P][c][own_i], xy[D][c][opp_i]
+    if not (np.isfinite(ball).all() and len(own) > NEAREST_K and len(opp) >= NEAREST_K):
+        return f
+    d_own_ball, d_opp_ball = np.hypot(*(own - ball).T), np.hypot(*(opp - ball).T)
+    j = int(np.argmin(d_own_ball)); carrier = own[j]
+    d_opp_car = np.hypot(*(opp - carrier).T)
+    f["d_opp_carrier"] = float(min(d_opp_car.min(), 20.0))
+    f["opp_within_2m"] = float((d_opp_car <= 2.0).sum())
+    f["opponent_on_ball"] = float(d_opp_ball.min() < d_own_ball.min() and d_opp_ball.min() < 2.0)
+    f["carrier_ball_dist"] = float(min(d_own_ball[j], 20.0))
+    near3 = opp_i[np.argsort(d_opp_car)[:3]]
+    f["opp3_effort10"] = mean_or_nan(player_effort(xy[D], c, 10 * FPS)[near3])
+    f["opp3_effort40"] = mean_or_nan(player_effort(xy[D], c, 40 * FPS)[near3])
+    off = offside_mask(own, opp, ball[0], sign)
+    off[j] = False
+    f["offside_mates"] = float(off.sum())
+    f["offside_mates_30m"] = float((off & (d_own_ball <= 30.0)).sum())
+    n_open_off = 0
+    for i, m in enumerate(own):
+        if i == j or not off[i] or np.hypot(*(m - carrier)) > OPTIONS_RADIUS:
+            continue
+        if lane_count(carrier, m, opp) == 0 and np.hypot(*(opp - m).T).min() > MARK_DIST:
+            n_open_off += 1
+    f["offside_open_options"] = float(n_open_off)
+    return f

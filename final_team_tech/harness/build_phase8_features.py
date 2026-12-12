@@ -31,9 +31,10 @@ for m in sys.argv[1:] or MATCHES:
         with np.load(CODABENCH_DIR / m / f"{half}.npz", allow_pickle=False) as d:
             data = {k: d[k] for k in d.files}
         for win in [x for x in man["windows"]["task1"] if x["half"] == half]:
-            f = p8.phase8_features(history.prefix(data, win["cutoff_index"]), p0[win["id"]])
-            rows[win["id"]] = [f[n] for n in p8.NAMES]
+            tr = history.prefix(data, win["cutoff_index"])
+            f = p8.phase8_features(tr, p0[win["id"]]); f.update(p8.phase8_features2(tr, p0[win["id"]]))
+            rows[win["id"]] = [f[n] for n in p8.NAMES + p8.NAMES2]
     X = np.array([rows[i] for i in w["ids"]], dtype=float)            # same order as outputs/windows
-    np.savez_compressed(OUT / f"{m}.npz", ids=w["ids"], names=np.array(p8.NAMES), features=X)
+    np.savez_compressed(OUT / f"{m}.npz", ids=w["ids"], names=np.array(p8.NAMES + p8.NAMES2), features=X)
     print(f"{m}: {len(X)} windows, {time.time() - t0:.0f} s; missing share by variable "
-          + " ".join(f"{n}={np.isnan(X[:, k]).mean():.2f}" for k, n in enumerate(p8.NAMES)), flush=True)
+          + " ".join(f"{n}={np.isnan(X[:, k]).mean():.2f}" for k, n in enumerate(p8.NAMES + p8.NAMES2)), flush=True)
