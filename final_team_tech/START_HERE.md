@@ -12,7 +12,8 @@ models with **one command**.
 > - **The Codabench test leaderboard is not a fair test of these weights.** It scores J03WPY, one of our 6 training
 >   matches. For a fair upload there, use the zips trained without it: `outputs/packages/*_without_J03WPY.zip`
 >   (`python harness/make_two_step_packages.py`; see `RESULTS_TWO_STEP.md`).
-> - **Task 3 (shots and fouls, optional): official baseline, not developed.** We always answer "no shot, no foul".
+> - **Task 3 (shots and fouls, optional): official baseline.** We always answer "no shot, no foul". We tested our
+>   own models (`RESULTS_TASK3.md`); none beat the baseline consistently, so we keep it.
 
 ## 1. What we did, in 5 lines
 
@@ -27,7 +28,10 @@ models with **one command**.
    better in 5. The exception is J03WPY, the Model Testing match: F1 0.611 vs 0.656 (`RESULTS_TWO_STEP.md`, 2b).
 4. **Task 2 (pitch control):** final model: **the TT2 Ridge WITH load** (load first; step S5 of the TT2 table), with a
    smooth line between the 40 one-second forecasts.
-5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). Not developed.
+5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). We tested small
+   logistic regressions (54 configurations, each match left out once), then football ideas such as momentum,
+   unmarked attackers, duels and local load, plus two fixed rules. None beat the baseline overall and in at least
+   4 of 6 matches. Details in `RESULTS_TASK3.md`.
 
 **Load first (staff feedback):** both final models list the physical load as their first variables, and section 2
 shows what load does alone and what each other group adds after it.
