@@ -15,7 +15,8 @@ right, −1 if wrong.
 - `harness/task3_models.py`: models, load, diagnostics;
 - `harness/make_task3_figure.py`: graphs;
 - round 2 (12 Dec): `harness/task3_round2_build.py` (6 new clues + no-future check), `harness/task3_round2_models.py`
-  (one clue at a time, correlations, models, rules), `harness/task3_facts.py` (football facts, descriptive).
+  (one clue at a time, correlations, models, rules), `harness/task3_facts.py` (football facts, descriptive),
+  `harness/task3_horizons.py` + `harness/make_task3_horizon_figure.py` (how far ahead we can see, descriptive).
 
 ## Verdict
 
@@ -266,6 +267,41 @@ approximate; "midfielder" includes wingers):
 - Fouls: midfielders and defenders commit most fouls in total (100 of 136) because there are more of them; per
   player, forwards foul about twice as often (pressing high, late challenges).
 - In every window one team is defending, so "who has the ball" alone cannot tell when a foul will happen.
+
+## How far ahead can we see? (descriptive only, not for the submission)
+
+`harness/task3_horizons.py`, graph `harness/make_task3_horizon_figure.py`. **Only the horizon changes:**
+- the same 1-s moments (official conditions);
+- the same clues (round 1 + round 2);
+- the same M2 logistic, each match left out once.
+
+The label is "event (either team) within the next 5 / 10 / 15 / 20 / 30 s". The 30-s label equals the round-1 label.
+
+![Task 3 horizons](figures/task3_horizons.png)
+
+| Within… | Shots: base rate | **Shots: AUC per match** (lowest–highest) | Shots: rate in the riskiest 2 % | Fouls: base rate | **Fouls: AUC per match** (lowest–highest) | Fouls: rate in the riskiest 2 % |
+|---|---|---|---|---|---|---|
+| 5 s | 3.3 % | **0.82** (0.67–0.89) | 25 % (7.7× the base rate) | 2.6 % | **0.71** (0.64–0.75) | 1.8 % |
+| 10 s | 6.2 % | 0.76 (0.65–0.82) | 23 % | 5.4 % | 0.63 (0.58–0.74) | 2.6 % |
+| 15 s | 8.9 % | 0.71 (0.62–0.77) | 25 % | 7.9 % | 0.58 (0.50–0.63) | 3.5 % |
+| 20 s | 11.4 % | 0.68 (0.57–0.74) | 26 % | 10.3 % | 0.56 (0.47–0.63) | 2.6 % |
+| **30 s (official)** | 15.5 % | **0.63** (0.56–0.71) | 27 % (1.8×) | 14.5 % | 0.60 (0.39–0.72) | 8.8 % |
+
+- **The shorter the horizon, the better the ranking.**
+  - Shots: AUC 0.82 at 5 s → 0.63 at 30 s, the same direction in every match.
+  - Fouls: 0.71 at 5 s → about 0.56–0.60 from 15 s on.
+  - Close to the event, the situation gives it away; 30 s ahead, a lot can still happen.
+- **A better AUC does not mean points.**
+  - At 5 s the riskiest shot moments are 7.7 times the base rate, but that is still only about 25 %, half of the
+    50 % a "yes" needs.
+  - 17 moments went above p = 0.5 (shots, all horizons). None of them had a shot.
+- **Fouls: the AUC comes from spotting calm moments**, not fouls. At 5 s the "riskiest" 2 % have fewer fouls than
+  average.
+- **Limits:**
+  - Neighbouring 1-s moments overlap, so these AUCs are a little optimistic and not independent.
+  - The 30-s AUC here (0.63) is higher than on the 284 official windows (0.59) because the test moments differ.
+    Compare horizons within this table only.
+  - Fouls at 30 s vary from 0.39 to 0.72 across matches.
 
 ## Answers to the plan's research questions
 
