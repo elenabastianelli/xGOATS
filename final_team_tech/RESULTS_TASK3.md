@@ -1,4 +1,4 @@
-# Task 3 (shots and fouls in the next 30 s, optional): results (11 Dec, Mila; revised after the review)
+# Task 3 (shots and fouls in the next 30 s, optional): results (11 Dec, Mila; revised after the review; round 2 on 12 Dec)
 
 **Inputs:**
 - the plan: `xGOATs_Task3_Enhancement_Plan.md`;
@@ -13,7 +13,9 @@ right, −1 if wrong.
 - `harness/task3_check_inputs.py`: are the supplied inputs past-only?;
 - `harness/task3_phaseB.py`: single clues;
 - `harness/task3_models.py`: models, load, diagnostics;
-- `harness/make_task3_figure.py`: graphs.
+- `harness/make_task3_figure.py`: graphs;
+- round 2 (12 Dec): `harness/task3_round2_build.py` (6 new clues + no-future check), `harness/task3_round2_models.py`
+  (one clue at a time, correlations, models, rules), `harness/task3_facts.py` (football facts, descriptive).
 
 ## Verdict
 
@@ -30,6 +32,10 @@ right, −1 if wrong.
   threshold chosen inside the training matches is "never yes" (1.00) in every round.
 - **None of the 54 configurations** (3 models × 3 training densities × with/without load × clue sets) beats the
   baseline overall **and** in at least 4 of 6 matches.
+- **Round 2 (12 Dec), football ideas** (momentum, unmarked attackers, ball in the box, time since the ball changed
+  team, duels, local load near the ball, plus two rules written in advance): **none of the 4 new configurations**
+  beats the baseline. The best rule doubles the shot rate (32 % vs 16 %) but stays below the 50 % needed, and loses
+  16 points. See "Round 2" below.
 
 This is a statement about these features and models, not a proof that shots and fouls cannot be predicted.
 
@@ -172,6 +178,95 @@ Baseline (always "no"): **shots 672 points, fouls 696 points**.
 
 Phase F (new Codabench files) is not needed: `event_model.py` stays at the official baseline `[0, 0]`.
 
+## Round 2 (12 Dec): football ideas, fixed in advance
+
+**Why:** round 1 used the situation at the cutoff only (a photo). Round 2 adds how the situation is developing
+(the video), from Mila's ideas. At most 3 new clues per event (about 49 shots and 43 fouls), all fixed before any result.
+
+| Event | New clue | Definition |
+|---|---|---|
+| Shots | `momentum_10s` | Metres the ball advanced toward the attacked goal in the last 10 s |
+| Shots | `unmarked_near_goal` | Attackers within 25 m of the attacked goal with no opponent within 3 m |
+| Shots | `box_last_20s` | 1 if the ball was inside the attacked penalty area in the last 20 s |
+| Fouls | `time_since_switch` | Seconds since the ball last changed team (max 120) |
+| Fouls | `duels_30s` | `TacklingGame` events in the last 30 s whose event time and availability time are ≤ the cutoff |
+| Fouls | `local_load` | Mean effort40 of the 4 players (both teams) nearest the ball |
+
+**Rules, written in advance and never tuned:**
+- Shots: "yes" if momentum ≥ 20 m AND distance to the attacked goal ≤ 30 m AND at least 1 unmarked attacker.
+- Fouls: "yes" if the ball changed team ≤ 5 s ago AND ≥ 2 duels in the last 30 s AND an opponent within 2 m.
+
+**Checks:**
+- No future: 204 of 204 sampled cutoffs are identical with the kit's `prefix()`.
+- Late events: the availability rule removed 0 duels (duel events are never late).
+- Same windows as round 1.
+
+**One clue at a time** (most dangerous 2 % of the 1-s windows; base rate: shots 16 %, fouls 14 %):
+
+| Clue | Event rate in those windows | Above 50 %? |
+|---|---|---|
+| Momentum | 11 % (lower than average) | No |
+| Unmarked attackers near goal | 31 % | No; in 2 of the 3 matches with enough data |
+| Ball in the box in the last 20 s (yes/no: 20 % of windows) | 17 % | No |
+| Time since the ball changed team | 17 % | No |
+| Duels in the last 30 s | 1 % (lower than average) | No |
+| Local load near the ball | 15 % | No |
+
+**Overlap with round-1 clues** (correlation, 1-s windows):
+- unmarked attackers vs attackers in the box: 0.75;
+- momentum vs distance to the attacked goal: −0.60;
+- local load vs defending team's load: 0.59;
+- time since switch vs possession changes in 10 s: −0.55;
+- ball in the box vs attackers in the box: 0.41;
+- duels vs time since switch: −0.42.
+
+**Models and rules** (each match left out once, official windows, 1-s training windows, M2 as in round 1; baseline
+672 points for shots, 696 for fouls):
+
+| Event | Model | AUC per match | AP | "Yes" (right) | Points vs baseline | Better / worse matches |
+|---|---|---|---|---|---|---|
+| Shots | Reference: 4 round-1 attacked-goal clues (= WITHOUT the new ones) | 0.584 | 0.25 | 0 | 0 | 0 / 0 |
+| Shots | 4 round-1 clues + 3 new | 0.593 | 0.23 | 0 | 0 | 0 / 0 |
+| Shots | Rule (fixed) | – | – | 16 (6) | −16 | 1 / 5 |
+| Fouls | Reference: 4 round-1 clues (= WITHOUT the new ones) | 0.499 | 0.12 | 0 | 0 | 0 / 0 |
+| Fouls | 4 round-1 clues + 3 new | 0.518 | 0.13 | 0 | 0 | 0 / 0 |
+| Fouls | Rule (fixed) | – | – | 12 (2) | −32 | 0 / 4 |
+
+- The new clues barely change the models. Shots: AUC +0.009, but AP lower. Fouls: still a coin flip. No probability
+  reaches 0.5, so the models never say "yes".
+- On the 1-s windows, when the shot rule fires (227 windows), a shot follows 32 % of the time: double the base rate,
+  but below 50 %. The foul rule: 18 % (246 windows).
+- **Decision: keep the baseline [0, 0].** The condition for a further round (a group close to 50 %, or better in
+  3–4 matches) is not met, so the reserve ideas (player roles, the Task 1 model's probability as an input) were not
+  tested.
+- Movement-based proxies (duels, closing in, effort) are not observed tackles or fouls.
+
+## Football facts (descriptive only, 6 matches; not used by any model)
+
+`harness/task3_facts.py`. Roles come from the official starting positions in the DFL match information files.
+They are **not** in the Codabench input (only player IDs), so they are used for description only.
+
+**Which team commits the fouls?** (who had the ball 1 s before)
+
+| Fouler's team | Fouls | Share |
+|---|---|---|
+| Did NOT have the ball | 112 | 82 % |
+| Had the ball | 24 | 18 % |
+
+**Roles** (per player = divided by the number of starters in that role; substitutes and minutes not counted, so
+approximate; "midfielder" includes wingers):
+
+| Role | Starters | Fouls | Fouls per player | Shots | Shots per player |
+|---|---|---|---|---|---|
+| Defender | 45 | 41 | 0.9 | 20 | 0.4 |
+| Midfielder | 58 | 59 | 1.0 | 77 | 1.3 |
+| Forward | 17 | 36 | 2.1 | 47 | 2.8 |
+
+- Shots: forwards shoot the most per player, then midfielders, then defenders.
+- Fouls: midfielders and defenders commit most fouls in total (100 of 136) because there are more of them; per
+  player, forwards foul about twice as often (pressing high, late challenges).
+- In every window one team is defending, so "who has the ball" alone cannot tell when a foul will happen.
+
 ## Answers to the plan's research questions
 
 1. **Do event-specific features with class-imbalance treatment beat the baseline?**
@@ -195,4 +290,5 @@ Phase F (new Codabench files) is not needed: `event_model.py` stays at the offic
 | 5 | Our converter's control is empty outside the Task 1–2 frames | No effect on Task 3 (no clue uses control) |
 | 6 | Positions and possession cannot be checked for provider smoothing | Same data at test time |
 | 7 | Only 6 matches, 5 with the same home team; 3–11 events per match | Per-match AUCs are noisy; the hidden Codabench match may differ |
-| 8 | Not tested: SMOTE / undersampling (library not allowed; synthetic copies of few events), Poisson (no usable signal to model), local load near the ball (optional, Mila's decision) | Decided in the plan |
+| 8 | Not tested: SMOTE / undersampling (library not allowed; synthetic copies of few events), Poisson (no usable signal to model). Local load near the ball: tested in round 2 (no gain) | Decided in the plan |
+| 9 | Round 2 rule thresholds (20 m, 30 m, 5 s, 2 duels, 2 m) come from football sense, not tuned | Tuning them on 6 matches would risk a lucky winner |
