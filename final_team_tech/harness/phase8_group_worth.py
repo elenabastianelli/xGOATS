@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path.cwd()
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "harness")); sys.path.insert(0, str(ROOT / "submission"))
 
 # phase4_load computes the kit's effort40 at import, which needs the converted matches (not on disk). It is not used
@@ -90,4 +90,4 @@ for k in range(1, len(full2)):
     order = full2[1:] + ["load"]
     r = task2(order[:k]); out["task2"][f"ladder load last {k}: + {order[k - 1]}"] = r
     print("T2 load last", k, order[k - 1], r["pooled"], flush=True)
-Path(sys.argv[1]).write_text(json.dumps(out, indent=1))
+(ROOT / "outputs" / "phase8" / "groups.json").write_text(json.dumps(out, indent=1))

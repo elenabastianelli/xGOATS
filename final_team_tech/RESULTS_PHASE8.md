@@ -20,8 +20,8 @@ python harness/build_load_measures.py        # Mila's L1-L3 -> outputs/windows/<
 python harness/phase8_task1_tests.py         # E1-E7
 python harness/phase8_task1_tests2.py        # N1-N5, two-part model
 python harness/phase8_task2_tests.py         # Task 2 load variants, control with offside
-python harness/phase8_group_worth.py         # each group removed / load last
-python harness/phase8_fair_group_selection.py
+python harness/phase8_group_worth.py         # each group removed / load last -> outputs/phase8/groups.json
+python harness/phase8_fair_group_selection.py   # -> outputs/phase8/fair_groups.json
 python harness/make_phase8_figures.py        # figures/phase8_1_load_first.png, figures/phase8_3_other_tests.png
 ```
 

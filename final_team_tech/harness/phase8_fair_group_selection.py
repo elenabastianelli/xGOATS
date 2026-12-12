@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path.cwd()
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "harness")); sys.path.insert(0, str(ROOT / "submission"))
 src = (ROOT / "harness" / "phase4_load.py").read_text().replace("KIT = kit_effort()", "KIT = None")
 p4 = types.ModuleType("phase4_load"); p4.__file__ = str(ROOT / "harness" / "phase4_load.py")
@@ -79,4 +79,4 @@ for variant, keep in [("free", set()), ("load kept", {"load"})]:
           "by_match_f1": {m: hs.kit_scoring.macro_f1(Y1[MATCH == m], lab[MATCH == m]) for m in MATCHES}}
     out[variant] = {"dropped": dropped, **sc}
     print(variant, {k: v for k, v in sc.items() if k != "by_match_f1"}, flush=True)
-Path(sys.argv[1]).write_text(json.dumps(out, indent=1))
+(ROOT / "outputs" / "phase8" / "fair_groups.json").write_text(json.dumps(out, indent=1))
