@@ -8,6 +8,8 @@ load; carrier role always), redone with Elena's new variables as extra standardi
   plus_P   (6): the same without the two shares of the team without the ball
   plus_long (1): long_pass_share_P only (the one variable that stood out one at a time, RESULTS_TWO_STEP.md 7b)
   plus_pass_P (2): long_pass_share_P and short_pass_share_P
+  plus_pass_behind_P (4): plus_pass_P + d_behind_ball + p_ahead_ball (Elena, 13 Dec evening)
+  plus_pass_behind_both (6): the same with the long and short pass shares of both teams
 Checks: plus_all INSIDE the PCA of the 24 (6 / 8 / 10 components, chosen inside the training matches), and the 4
 variables never tried before one at a time on the official model.
 Penalty C chosen inside the training matches; each match left out once; kit scoring (phase9_task1_football_pca.py).
@@ -49,6 +51,12 @@ fp.BLOCKS["plus_all"] = np.column_stack([column(n) for n in PLUS_ALL])
 fp.BLOCKS["plus_P"] = np.column_stack([column(n) for n in PLUS_P])
 fp.BLOCKS["plus_long"] = column("long_pass_share_P")[:, None]
 fp.BLOCKS["plus_pass_P"] = np.column_stack([column("long_pass_share_P"), column("short_pass_share_P")])
+fp.BLOCKS["plus_pass_behind_P"] = np.column_stack([column(n) for n in
+                                                  ("long_pass_share_P", "short_pass_share_P", "d_behind_ball",
+                                                   "p_ahead_ball")])
+fp.BLOCKS["plus_pass_behind_both"] = np.column_stack([column(n) for n in
+                                                     ("long_pass_share_P", "long_pass_share_D", "short_pass_share_P",
+                                                      "short_pass_share_D", "d_behind_ball", "p_ahead_ball")])
 fp.BLOCKS["rest_plus"] = np.hstack([tt.RAW["rest"], fp.BLOCKS["plus_all"]])
 BASE = {"pca_role_load": [("load", [None]), ("rest", [6]), ("role", [None])],
         "pca_role_noload": [("rest", [6]), ("role", [None])],
@@ -57,7 +65,7 @@ BASE = {"pca_role_load": [("load", [None]), ("rest", [6]), ("role", [None])],
 fp.VARIANTS.clear()
 for name, spec in BASE.items():
     fp.VARIANTS[name] = spec
-    for plus in ("plus_all", "plus_P", "plus_pass_P", "plus_long"):
+    for plus in ("plus_all", "plus_P", "plus_pass_P", "plus_long", "plus_pass_behind_P", "plus_pass_behind_both"):
         fp.VARIANTS[f"{name} + {plus}"] = spec[:-1] + [(plus, [None])] + spec[-1:]
 fp.VARIANTS["pca_role_load, plus_all inside the PCA"] = [("load", [None]), ("rest_plus", [6, 8, 10]),
                                                          ("role", [None])]

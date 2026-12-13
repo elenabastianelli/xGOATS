@@ -312,3 +312,18 @@ match), `goal_diff_P` 0.6427 (2/6), `d_behind_ball` 0.6491 (4/6), `p_ahead_ball`
 
 Reading: the long-pass share of the team on the ball helps all 4 variants (+0.012 to +0.014, 4–5 of 6 matches, J03WPY
 better in all 4). Every other addition dilutes it. The honest estimate of choosing it is +0.007 (7b, part 2).
+
+**Added (13 Dec evening, Elena):** pass shares of the team on the ball + players behind / ahead of the ball
+(`plus_pass_behind_P`, 4 columns), and the same with the pass shares of both teams (`plus_pass_behind_both`, 6).
+"Players of the team on the ball behind the ball" = its outfield players minus `p_ahead_ball`: the same information.
+
+| Base | + long only | + `plus_pass_behind_P` | + `plus_pass_behind_both` |
+|---|---|---|---|
+| pca_role_load (official) | 0.6613 (5; 0.626) | **0.6619 (5; 0.626)** | 0.6527 (3; 0.600) |
+| pca_role_noload | 0.6604 (5; 0.623) | 0.6612 (4; 0.626) | 0.6565 (4; 0.613) |
+| full_role_load | 0.6536 (5; 0.623) | 0.6577 (5; 0.625) | 0.6527 (4; 0.605) |
+| full_role_noload | 0.6520 (4; 0.626) | 0.6560 (4; 0.626) | 0.6527 (4; 0.615) |
+
+Official + `plus_pass_behind_P` by match: J03WMX +0.034, J03WOH +0.033, J03WOY −0.005, J03WPY +0.015, J03WQQ +0.001,
+J03WR9 +0.010. With PCA, the players behind the ball add nothing to the long-pass share (+0.0006); without PCA they add
++0.004. The shares of the team without the ball make every variant worse.
