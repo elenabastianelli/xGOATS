@@ -72,9 +72,11 @@ def holdout_input(match):
 
 
 if __name__ == "__main__":
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    OUT.mkdir(parents=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    for v in VARIANTS:                                  # 13 Dec: remove only this script's own folders and zips;
+        for suffix in ("", "_without_J03WPY"):          # other files in outputs/packages/ (e.g. hand-made zips) stay
+            shutil.rmtree(OUT / (v + suffix), ignore_errors=True)
+            (OUT / f"{v + suffix}.zip").unlink(missing_ok=True)
     report = {}
     for v in VARIANTS:
         for suffix in ("", "_without_J03WPY"):

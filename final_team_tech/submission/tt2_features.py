@@ -276,10 +276,11 @@ def cutoff_features(tracking):
 
 # ---------------------------------------------------------------- design vectors and prediction
 
-def task2_row(f, centre):
+def task2_row(f, centre, base=None):
     # team_tech2.py lines 625-633: everything from the home view; s = +1 if home has the ball
+    # base (13 Dec): the control the forecast starts from; final model = the kit's exact control at the cutoff
     s = 1.0 if f["on_ball"] == "Home" else -1.0
-    row = {"control_now": f["control_home_now"] - 0.5, "home_on_ball": s}
+    row = {"control_now": (f["control_home_now"] if base is None else base) - 0.5, "home_on_ball": s}
     for name, mu in centre.items():
         row[f"home_on_ball_x_{name}"] = s * (f[name] - mu)
     for name in ("control_trend", "proj_change_2s", "proj_change_5s"):

@@ -152,6 +152,10 @@ Task 2 is the same in the 4 zips of each group:
 - on J03WMX: 3.93 / 7.71 / 8.32 / 8.61 for the 6-match zips, and 3.93 / 7.66 / 8.17 / 8.51 for the zips without J03WPY;
 - on J03WPY, zips without J03WPY: 4.28 / 8.79 / 9.90 / 11.50, as on 10 Dec.
 
+**13 Dec:** Task 2 now starts from the kit's exact control (`RESULTS_TASK2.md`, last section); zips rebuilt, Task 1
+unchanged. Task 2 on J03WMX: 3.87 / 7.70 / 8.33 / 8.62 (6-match zips), 3.87 / 7.65 / 8.18 / 8.52 (without J03WPY); on
+J03WPY (without J03WPY): 4.25 / 8.82 / 9.92 / 11.51, equal to the left-out score of the test.
+
 | Zip | For | J03WMX (public, in-sample*) F1 / error | J03WPY (Model Testing match) F1 / error |
 |---|---|---|---|
 | `pca_role_load.zip` (official) | Final Evaluation | 0.686 / 2.28 | in-sample |
@@ -212,3 +216,114 @@ python harness/make_two_step_packages.py         # the 8 zips + local kit runs (
 python harness/check_final.py                    # acceptance checks (about 1.5 minutes)
 python run_final.py                              # the one-command check on the public match
 ```
+
+## 7. Test, 13 Dec: more football information in part A, with PCA (not adopted)
+
+Elena's list: 37 new variables (`submission/t1_football_features.py`, built by `harness/build_football_features.py`
+on the kit's own `prefix()`). "Half" means what `predict()` receives: the history holds the current half only.
+- duels: age of the last duel, share of the duels of the half won by each team, duels in the last 10 / 20 / 30 s,
+  duels of the last 30 s that changed possession;
+- age of the last clearance; the last ball claim (age, team);
+- per team, in the half: share of high passes, of long passes and of short passes; shots; possession share;
+- the last cross (age, team), the last goalkeeper throw-out or punt (age, team), the last dribble (age, team,
+  successful or not). Codabench's events do not say "cross": a Play with `Rotation` or `FlatCross = true`; on the raw
+  DFL files this finds all 123 crosses plus 34 other passes;
+- per team: corners, and free kicks taken beyond the attacking three-quarter line (ball position from tracking);
+- shape: length, width and orientation of the main axis of each team (already built for blocks E / E2), and the area
+  of the convex hull of the outfield players.
+
+Parts B and C do not change, so the switch error stays 1.86. Each match left out once, kit scoring:
+
+| Part A | Pooled F1 | Mean single-match F1 | J03WMX | J03WOH | J03WOY | J03WPY | J03WQQ | J03WR9 | Better than official |
+|---|---|---|---|---|---|---|---|---|---|
+| Persistence | 0.685 | 0.642 | 0.687 | 0.621 | 0.647 | 0.642 | 0.663 | 0.594 | |
+| **Official** (PCA of the 24, 6 components) | 0.695 | 0.647 | 0.652 | 0.645 | 0.670 | 0.611 | 0.676 | 0.630 | |
+| PCA of the 24 + 37, 6 components (43 % of the variance) | 0.691 | 0.646 | 0.641 | 0.657 | 0.659 | 0.619 | 0.675 | 0.624 | 2 / 6 |
+| Same, components chosen inside the training matches | (chose 6 in every fold: same row) | | | | | | | | |
+| Official + separate PCA of the 37 (2 components chosen) | 0.694 | 0.644 | 0.659 | 0.641 | 0.661 | 0.601 | 0.677 | 0.625 | 2 / 6 |
+| Official + screened new variables, no PCA | 0.698 | 0.652 | 0.684 | 0.649 | 0.666 | 0.621 | 0.673 | 0.621 | 3 / 6 |
+| Screened new variables inside the PCA of the 24 | 0.693 | 0.646 | 0.655 | 0.645 | 0.664 | 0.605 | 0.684 | 0.623 | 3 / 6 |
+
+"Screened" = the new variables that, on their own, rank "the team on the ball loses it within 5 s" with
+|AUC − 0.5| ≥ 0.10 in the training windows, in the same direction in every training match (chosen again in each
+fold). They are almost always `width_P`, `hull_area_P`, `duels_10s`, `duels_20s`. The 0.10 was fixed before running;
+with 0.05 / 0.08 / 0.12 / 0.15 the mean single-match F1 is 0.653 / 0.651 / 0.651 / 0.645, better than the official
+model in 3 / 2 / 2 / 1 matches. No robust gain.
+
+Why:
+- Each variable alone (AUC, all 1,839 windows, 0.5 = no information): the strongest new ones are `width_P` 0.27 and
+  `hull_area_P` 0.29 (a spread-out team on the ball loses it less), then `duels_10s` 0.62 and `length_D` 0.62. The
+  official variables are stronger (`reach_margin_path` 0.15, `proximity_ratio` 0.23, `ball_x` 0.71), and
+  `width_P` / `hull_area_P` overlap with them (correlation 0.49 / 0.45 with `time_since_switch`, 0.41 / 0.43 with
+  `support_area`).
+- The rare events (a cross in the last 30 s in 11 % of the windows, a goalkeeper distribution in 13 %, a clearance or
+  a dribble in 4 %) and the totals of the half (shots, corners, free kicks, pass shares) have AUC 0.48–0.52, with a
+  direction that changes from match to match.
+- PCA keeps the directions in which the variables vary most; it does not look at the target. With 61 variables the
+  first 6 components keep 43 % of the variance (64 % with the 24) and are taken by the new variables that vary
+  together, not by the risk of losing the ball.
+
+How to run (from `final_team_tech/`): `python harness/build_football_features.py` (seconds), then
+`python harness/phase9_task1_football_pca.py` (about 30 s) → `outputs/phase9/task1_football_pca.json`.
+
+### 7b. The 37 variables one at a time (13 Dec, Elena)
+
+`harness/phase9_task1_football_one_by_one.py`: the official model + ONE new variable as an extra standardised column
+(no PCA), each match left out once, C chosen inside the training matches. Three FAKE variables (random numbers) are
+the control. Official: mean single-match F1 0.6473.
+
+- **`long_pass_share_P`** (share of long passes among the passes of the team on the ball, in the half so far):
+  0.6613 (+0.014), better in 5 of 6 matches (J03WMX +0.035, J03WOH +0.029, J03WOY −0.012, J03WPY +0.015,
+  J03WQQ +0.001, J03WR9 +0.017); J03WPY 0.626. Gains at 20–30 s (0.642 → 0.653) and 30–40 s (0.569 → 0.598).
+  Raw rates: the team on the ball loses it within 5 s in 16 % / 23 % / 31 % of the windows when its long-pass share is
+  below 5 % / 5–12 % / above 12 %. Its coefficient says the same at every horizon (more long passes, less keeping).
+- Next: `gk_dist_team` +0.005 (3/6), `short_pass_share_P` +0.004 (5/6), `gk_dist_age` +0.004 (4/6); all the
+  others between +0.002 and −0.015 (`poss_share_half_P`, the worst). The fake variables: −0.001 to 0.000.
+- **Choosing on the training matches only** (part 2: in each fold, the variable with the best mean F1 over the 5
+  training matches, each left out in turn, then scored on the left-out match): `long_pass_share_P` is chosen in 5 of 6
+  folds (`gk_dist_team` when J03WMX is left out). Mean single-match F1 0.6544 vs 0.6473, better in 4 of 6 matches.
+  This is the honest estimate of "keep the best variable": +0.007.
+
+### 7c. The 4 variants with Elena's new variables (13 Dec)
+
+`harness/phase9_task1_four_models_plus.py`. New columns next to part A (no PCA unless said):
+- `plus_all` (8): long and short pass shares of both teams, `clearances_5min` (clearances of the last 5 minutes,
+  new), `d_behind_ball` and `p_ahead_ball` (players behind / ahead of the ball line, block E), `goal_diff_P` (goal
+  difference of the current half for the team on the ball, new; goals found in the tracking from the restarts at the
+  centre spot: 14 of the 16 goals, the other 2 have no restart after them; first-half goals are not known in the
+  second half, because `predict()` receives one half);
+- `plus_P` (6): the same without the two shares of the team without the ball;
+- `plus_pass_P` (2): long and short pass share of the team on the ball;
+- `plus_long` (1): `long_pass_share_P` only.
+
+Mean single-match F1, each match left out once (better than its base, of 6; J03WPY):
+
+| Base | Base | + plus_all | + plus_P | + plus_pass_P | + plus_long |
+|---|---|---|---|---|---|
+| pca_role_load (official) | 0.6473 (PY 0.611) | 0.6455 (4; 0.589) | 0.6554 (4; 0.603) | 0.6595 (4; 0.625) | **0.6613 (5; 0.626)** |
+| pca_role_noload | 0.6474 (0.599) | 0.6466 (3; 0.602) | 0.6514 (4; 0.615) | 0.6587 (5; 0.622) | **0.6604 (5; 0.623)** |
+| full_role_load | 0.6419 (0.620) | 0.6498 (4; 0.604) | 0.6532 (4; 0.619) | 0.6538 (5; 0.623) | 0.6536 (5; 0.623) |
+| full_role_noload | 0.6397 (0.611) | 0.6467 (3; 0.610) | 0.6471 (5; 0.620) | 0.6535 (4; 0.625) | 0.6520 (4; 0.626) |
+
+`plus_all` inside the PCA of the 24 (6 / 8 / 10 components chosen inside the training matches): 0.6537 (5; 0.622).
+The never-tried variables alone on the official model: `clearances_5min` 0.6408 (2/6; 12 to 38 clearances per
+match), `goal_diff_P` 0.6427 (2/6), `d_behind_ball` 0.6491 (4/6), `p_ahead_ball` 0.6476 (3/6). `d_behind_ball` and
+`p_ahead_ball` are strong on their own (AUC 0.13 and 0.17) but say where the ball is, which `ball_x` already says.
+
+Reading: the long-pass share of the team on the ball helps all 4 variants (+0.012 to +0.014, 4–5 of 6 matches, J03WPY
+better in all 4). Every other addition dilutes it. The honest estimate of choosing it is +0.007 (7b, part 2).
+
+**Added (13 Dec evening, Elena):** pass shares of the team on the ball + players behind / ahead of the ball
+(`plus_pass_behind_P`, 4 columns), and the same with the pass shares of both teams (`plus_pass_behind_both`, 6).
+"Players of the team on the ball behind the ball" = its outfield players minus `p_ahead_ball`: the same information.
+
+| Base | + long only | + `plus_pass_behind_P` | + `plus_pass_behind_both` |
+|---|---|---|---|
+| pca_role_load (official) | 0.6613 (5; 0.626) | **0.6619 (5; 0.626)** | 0.6527 (3; 0.600) |
+| pca_role_noload | 0.6604 (5; 0.623) | 0.6612 (4; 0.626) | 0.6565 (4; 0.613) |
+| full_role_load | 0.6536 (5; 0.623) | 0.6577 (5; 0.625) | 0.6527 (4; 0.605) |
+| full_role_noload | 0.6520 (4; 0.626) | 0.6560 (4; 0.626) | 0.6527 (4; 0.615) |
+
+Official + `plus_pass_behind_P` by match: J03WMX +0.034, J03WOH +0.033, J03WOY −0.005, J03WPY +0.015, J03WQQ +0.001,
+J03WR9 +0.010. With PCA, the players behind the ball add nothing to the long-pass share (+0.0006); without PCA they add
++0.004. The shares of the team without the ball make every variant worse.
