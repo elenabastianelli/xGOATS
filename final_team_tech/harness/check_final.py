@@ -52,7 +52,9 @@ def harness_predictions(D, rows):
     n = np.array([ts.n_changes(t, W1) for t in tt.TEMPO[rows]])
     lab = ts.frame_labels(ts.decode(q, n), p0)
     s = np.where(p0 == 1, 1.0, -1.0)
-    cols = {"control_now": values["control_home_now"] - 0.5, "home_on_ball": s}
+    now = values["control_home_now"]
+    start = D["control_at_cutoff"][rows]; start = np.where(np.isfinite(start), start, now)   # exact control (13 Dec)
+    cols = {"control_now": start - 0.5, "home_on_ball": s}
     for f, mu in zip(W["task2_centre_names"], W["task2_centre_values"]):
         cols[f"home_on_ball_x_{f}"] = s * (values[f] - mu)
     for f in hs.DYNAMICS:
@@ -60,9 +62,7 @@ def harness_predictions(D, rows):
     cols["effort_home"], cols["effort_away"] = values["effort_home"], values["effort_away"]   # load (10 Dec, load kept)
     x2 = np.column_stack([cols[n] for n in W["task2_features"]])
     x2 = np.where(np.isfinite(x2), x2, W["task2_median"])
-    now = values["control_home_now"]
-    blocks = now[:, None] + ((x2 - W["task2_mean"]) / W["task2_scale"]) @ W["task2_coef"].T + W["task2_intercept"]
-    start = D["control_at_cutoff"][rows]; start = np.where(np.isfinite(start), start, now)
+    blocks = start[:, None] + ((x2 - W["task2_mean"]) / W["task2_scale"]) @ W["task2_coef"].T + W["task2_intercept"]
     home = np.clip(np.array([tf.interpolate_blocks(b, st) for b, st in zip(blocks, start)]), 0, 1)
     return lab, home
 

@@ -27,7 +27,8 @@ models with **one command**.
    as shipped in the kit (trained on half of J03WMX), on the 5 matches it did not see: F1 better in 4, switch error
    better in 5. The exception is J03WPY, the Model Testing match: F1 0.611 vs 0.656 (`RESULTS_TWO_STEP.md`, 2b).
 4. **Task 2 (pitch control):** final model: **the TT2 Ridge WITH load** (load first; step S5 of the TT2 table), with a
-   smooth line between the 40 one-second forecasts.
+   smooth line between the 40 one-second forecasts. Since 13 Dec the forecast starts from the kit's **exact** control at
+   the cutoff (the same Voronoi as the target) instead of our 1-m grid version.
 5. **Task 3 (shots and fouls, optional):** we use the official baseline (always "no shot, no foul"). We tested small
    logistic regressions (54 configurations, each match left out once), then football ideas such as momentum,
    unmarked attackers, duels and local load, plus two fixed rules. None beat the baseline overall and in at least
@@ -69,11 +70,14 @@ checks: `RESULTS_TWO_STEP.md`. The graph and the tables below this one describe 
 | Persistence (baseline: control stays as now) | 5.13 | 9.69 | 11.56 | 13.30 |
 | Staff baseline (from the starting kit) | 5.14 | 9.98 | 12.39 | 13.18 |
 | TT2 model (Ridge, WITH load) | 3.96 | 8.32 | 10.14 | 11.72 |
-| **FINAL model** (TT2 Ridge WITH load, smooth output) | **3.94** | **8.32** | **10.14** | **11.72** |
+| FINAL model until 12 Dec (TT2 Ridge WITH load, smooth output) | 3.94 | 8.32 | 10.14 | 11.72 |
+| **FINAL model, 13 Dec** (same, starting from the kit's exact control) | **3.87** | **8.32** | 10.15 | 11.73 |
 | Check only: final model WITHOUT load | 3.92 | 8.24 | 9.87 | 11.53 |
 
 **In words:** the final model beats both baselines in every time band. It is the TT2 model with a smooth output
-(0–10 s: 3.96 → 3.94). Without load it would be a little better (0–40 s: 8.39 vs 8.53); we keep load because the
+(0–10 s: 3.96 → 3.94). On 13 Dec it starts from the kit's exact control at the cutoff instead of our grid version:
+0–10 s 3.94 → 3.87, better in 6 of 6 matches; the later bands do not change (±0.01; `harness/phase9_task2_control_level.py`,
+`RESULTS_TASK2.md`). Without load it would be a little better (0–40 s: 8.39 vs 8.53); we keep load because the
 course asks what effort buys (see "Physical load" below).
 
 ### Load first: load alone, then the other groups one at a time
@@ -124,7 +128,7 @@ will have the ball or the space. Once the game state is known, load adds a littl
 | 5 | **Only 6 matches, 5 with the same home team.** Results may not transfer fully to the hidden Codabench match |
 | 6 | **Task 1: the penalty C is chosen by log-loss, not by the Codabench metrics.** C = 0.01 (the strongest penalty in the grid) wins. A wider grid (0.0003 to 1) does not help: log-loss is flat between 0.003 and 0.01, and choosing from the wider grid makes the scores worse (F1 0.686 → 0.683, switch error 2.46 → 2.56), so C stays 0.01. A strong penalty makes the model predict few changes (0.9 per window; real 2.8). Less penalty lowers the switch error (2.37 with C = 1) but also F1 (0.681): no C wins both |
 | 7 | **Task 2 keeps load although it costs 0.14 points** (see "Physical load") |
-| 8 | **The Codabench test leaderboard scores J03WPY, a training match.** With `final_weights.npz` its score there is in-sample. Trained without J03WPY, the final models score on J03WPY: F1 0.613, switch error 2.61, control 4.28 / 8.79 / 9.90 / 11.50 (persistence there: 0.642 / 3.28 / 5.59 / 9.53 / 10.63 / 13.66) |
+| 8 | **The Codabench test leaderboard scores J03WPY, a training match.** With `final_weights.npz` its score there is in-sample. Trained without J03WPY, the final models (13 Dec) score on J03WPY: F1 0.611, switch error 2.04, control 4.25 / 8.82 / 9.92 / 11.51 (persistence there: 0.642 / 3.28 / 5.59 / 9.53 / 10.63 / 13.66) |
 
 ## 4. Run it yourself (one command, about 2 minutes)
 
@@ -152,7 +156,7 @@ prints the scores. It trains nothing and changes no file.
     Macro F1 ................................ 0.686   (higher = better)
     Switch-count error ...................... 2.28    (lower = better)
   Task 2, pitch control: error in percentage points (lower = better)
-    0-10 s 3.93 | 10-20 s 7.71 | 20-30 s 8.32 | 30-40 s 8.61
+    0-10 s 3.87 | 10-20 s 7.70 | 20-30 s 8.33 | 30-40 s 8.62
 ```
 
 **Why these numbers differ from the tables above:** the public match is one of our 6 training matches, so this run

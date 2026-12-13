@@ -152,6 +152,10 @@ Task 2 is the same in the 4 zips of each group:
 - on J03WMX: 3.93 / 7.71 / 8.32 / 8.61 for the 6-match zips, and 3.93 / 7.66 / 8.17 / 8.51 for the zips without J03WPY;
 - on J03WPY, zips without J03WPY: 4.28 / 8.79 / 9.90 / 11.50, as on 10 Dec.
 
+**13 Dec:** Task 2 now starts from the kit's exact control (`RESULTS_TASK2.md`, last section); zips rebuilt, Task 1
+unchanged. Task 2 on J03WMX: 3.87 / 7.70 / 8.33 / 8.62 (6-match zips), 3.87 / 7.65 / 8.18 / 8.52 (without J03WPY); on
+J03WPY (without J03WPY): 4.25 / 8.82 / 9.92 / 11.51, equal to the left-out score of the test.
+
 | Zip | For | J03WMX (public, in-sample*) F1 / error | J03WPY (Model Testing match) F1 / error |
 |---|---|---|---|
 | `pca_role_load.zip` (official) | Final Evaluation | 0.686 / 2.28 | in-sample |

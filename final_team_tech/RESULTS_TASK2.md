@@ -166,3 +166,24 @@ point.
 | 3 | **The smooth output gains almost nothing** (0–10 s: 3.94 → 3.92) | Most of the error is real change in control that nobody can foresee |
 | 4 | **Effort over the last 10 s helps at 10–20 s but hurts at 20–40 s** | Using it only for the first 20 s would be an idea found by looking at the test results; not adopted, to avoid overfitting |
 | 5 | **Only 6 matches, 5 with the same home team** | Results may not transfer fully to the private Codabench match |
+
+## 13 Dec: the kit's exact control as the starting point, and the match's control level
+
+`harness/phase9_task2_control_level.py`. Same final model (Ridge WITH load, home view, smooth output), each match left
+out once, alpha chosen inside the training matches, kit bands. Only frames up to the cutoff are used.
+
+| Model | 0–10 s | 10–20 s | 20–30 s | 30–40 s | 0–40 s | Better than V0, 0–40 s |
+|---|---|---|---|---|---|---|
+| Persistence | 5.13 | 9.69 | 11.56 | 13.30 | 9.92 | – |
+| V0 final model until 12 Dec (starts from our 1-m grid control at 5 Hz) | 3.94 | 8.32 | 10.14 | 11.72 | 8.53 | – |
+| **V1 starts from the kit's exact control at the cutoff (final since 13 Dec)** | **3.87** | 8.32 | 10.15 | 11.73 | 8.52 | 4/6 (0–10 s: 6/6) |
+| V2 V1 + the match's control level (mean with the ball in play over 5 min, 10 min, since the start of the half) | 3.88 | 8.24 | 10.07 | 11.85 | 8.51 | 4/6 |
+| V3 V2 + short means of the exact control (1 s, 5 s, 10 s, 1 min) | 3.87 | 8.23 | 10.00 | 11.73 | 8.46 | 4/6 |
+| V4 V3 + its change over 1 s and 5 s | 3.88 | 8.24 | 10.00 | 11.73 | 8.46 | 4/6 |
+
+- **V1** is the forecast's own starting point: the target is the kit's Voronoi, and our grid version differs from it by
+  0.75 points on average at the cutoff. Starting from the exact value fixes the first seconds (better in 6 of 6
+  matches) and changes nothing later. **Kept** (Elena, 13 Dec).
+- **V2–V4** (the level the two teams settle on) help in some matches and hurt in others: 0–40 s J03WOY −0.67,
+  J03WOH and J03WR9 −0.39, J03WPY −0.18, J03WMX +0.09, J03WQQ +0.54. Mixed, so **not kept**.
+

@@ -1,7 +1,9 @@
-"""Task 2 (final, 10 Dec, load kept): Ridge on the change of the home Voronoi share in each of the 40 seconds, all
-TT2 variables WITH load (load = the first columns; TT2 step S5), home view. The 40 forecasts (1-s averages) are
-placed at the middle of each second and joined by straight lines from the current control at the cutoff (smooth output), clipped to [0, 1];
-Away = 1 - Home. Weights: final_weights.npz (harness/train_final.py)."""
+"""Task 2 (final, 10 Dec, load kept; base changed 13 Dec): Ridge on the change of the home Voronoi share in each of the
+40 seconds, all TT2 variables WITH load (load = the first columns; TT2 step S5), home view. 13 Dec: the forecast starts
+from the kit's EXACT control at the cutoff (tracking["control"], the same Voronoi as the target) instead of our 1-m grid
+Voronoi at 5 Hz (harness/phase9_task2_control_level.py: 0-10 s 3.94 -> 3.87, better in 6 of 6 matches). The 40
+forecasts (1-s averages) are placed at the middle of each second and joined by straight lines from the exact control at
+the cutoff (smooth output), clipped to [0, 1]; Away = 1 - Home. Weights: final_weights.npz (harness/train_final.py)."""
 from pathlib import Path
 import numpy as np
 from tt2_features import cutoff_features, interpolate_blocks, ridge_predict, task2_row
@@ -21,6 +23,7 @@ class ControlModel:
         start = float(np.asarray(tracking["control"])[-1, 0])  # exact control at the cutoff (start of the line)
         if not np.isfinite(start):
             start = now
-        blocks = now + ridge_predict(self.w, "task2", task2_row(f, self.centre))   # effort_home/away included
+        # base = exact control at the cutoff (13 Dec); effort_home/away included
+        blocks = start + ridge_predict(self.w, "task2", task2_row(f, self.centre, base=start))
         home = np.clip(interpolate_blocks(blocks, start), 0, 1)
         return np.column_stack([home, 1 - home])

@@ -10,7 +10,7 @@ comparison, but no longer used by forecast_model.py. control_model.py (Task 2) s
           threshold 0.5
   Task 2  Ridge on the change of the home share in each second; variables = LOAD FIRST, then the other TT2
           variables (TT2 step S5 = the full TT2 model), home view, signed variables centred on the training windows;
-          output interpolated (in control_model.py)
+          output interpolated (in control_model.py). 13 Dec: base = the kit's exact control at the cutoff
   Task 3  official baseline [0, 0] (no weights)
 Load stays in both models: the course asks what effort buys, so the submitted models keep it (10 Dec evening, team decision;
 Mila's 10 Dec proposal for Task 2 was S4 without load: 0-40 s MAE 8.39 vs 8.53 with load, see RESULTS_TASK2.md).
@@ -43,9 +43,16 @@ T2_LOAD = ["effort_home", "effort_away"]                               # load fi
 T2_NAMES = T2_LOAD + ["control_now", "home_on_ball"] + [f"home_on_ball_x_{f}" for f in hs.SIGNED] + hs.DYNAMICS
 
 
+def t2_base(D):
+    # 13 Dec: the forecast starts from the kit's exact control at the cutoff (what control_model.py reads in
+    # tracking["control"]); our grid control only if it is missing, as in control_model.py
+    c_now = hs.col(D, "control_home_now")
+    return np.where(np.isfinite(D["control_at_cutoff"]), D["control_at_cutoff"], c_now)
+
+
 def t2_design(D, train):
     s = np.where(D["p0"] == 1, 1.0, -1.0)
-    cols = [hs.col(D, f) for f in T2_LOAD] + [hs.col(D, "control_home_now") - 0.5, s]
+    cols = [hs.col(D, f) for f in T2_LOAD] + [t2_base(D) - 0.5, s]
     means = {}
     for f in hs.SIGNED:
         x = hs.col(D, f); means[f] = float(np.nanmean(x[train])); cols.append(s * (x - means[f]))
@@ -85,7 +92,7 @@ if __name__ == "__main__":
     print(f"task 1: C chosen {C1} (mean left-out log-loss {loss})", flush=True)
 
     # ---- Task 2
-    C_NOW = hs.col(D, "control_home_now")
+    C_NOW = t2_base(D)                                     # 13 Dec: exact kit control at the cutoff
     T2 = D["task2_target"].reshape(-1, 40, 25).mean(axis=2) - C_NOW[:, None]
     loss2 = {}
     for a in hs.ALPHAS:
