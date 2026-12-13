@@ -265,3 +265,21 @@ Why:
 
 How to run (from `final_team_tech/`): `python harness/build_football_features.py` (seconds), then
 `python harness/phase9_task1_football_pca.py` (about 30 s) → `outputs/phase9/task1_football_pca.json`.
+
+### 7b. The 37 variables one at a time (13 Dec, Elena)
+
+`harness/phase9_task1_football_one_by_one.py`: the official model + ONE new variable as an extra standardised column
+(no PCA), each match left out once, C chosen inside the training matches. Three FAKE variables (random numbers) are
+the control. Official: mean single-match F1 0.6473.
+
+- **`long_pass_share_P`** (share of long passes among the passes of the team on the ball, in the half so far):
+  0.6613 (+0.014), better in 5 of 6 matches (J03WMX +0.035, J03WOH +0.029, J03WOY −0.012, J03WPY +0.015,
+  J03WQQ +0.001, J03WR9 +0.017); J03WPY 0.626. Gains at 20–30 s (0.642 → 0.653) and 30–40 s (0.569 → 0.598).
+  Raw rates: the team on the ball loses it within 5 s in 16 % / 23 % / 31 % of the windows when its long-pass share is
+  below 5 % / 5–12 % / above 12 %. Its coefficient says the same at every horizon (more long passes, less keeping).
+- Next: `gk_dist_team` +0.005 (3/6), `short_pass_share_P` +0.004 (5/6), `gk_dist_age` +0.004 (4/6); all the
+  others between +0.002 and −0.015 (`poss_share_half_P`, the worst). The fake variables: −0.001 to 0.000.
+- **Choosing on the training matches only** (part 2: in each fold, the variable with the best mean F1 over the 5
+  training matches, each left out in turn, then scored on the left-out match): `long_pass_share_P` is chosen in 5 of 6
+  folds (`gk_dist_team` when J03WMX is left out). Mean single-match F1 0.6544 vs 0.6473, better in 4 of 6 matches.
+  This is the honest estimate of "keep the best variable": +0.007.
