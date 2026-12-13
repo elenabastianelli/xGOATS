@@ -1,0 +1,163 @@
+"""
+Task 1, two-step model (12 Dec). Shared by training (harness/train_two_step.py) and Codabench (forecast_model.py),
+so the same code computes the variables and the forecast in both places. NumPy only.
+
+  Part A, "where":   40 logistic regressions, one per second. q_b = probability that the team on the ball at the
+                     cutoff (p0) has the ball for most of second b.
+  Part B, "how many": N = round(k * tempo). tempo = possession changes per minute of play over the last 10 minutes of
+                     history; k is fitted on the training windows (median regression through the origin).
+  Part C, decoding:  of all 40-second keep/lose sequences with exactly N changes, the one with the most seconds right
+                     on average according to q (exact search, dynamic programming). Each second -> 25 frames.
+
+Variables of part A, in this order: physical load first (LOAD), then the 24 other variables (REST) or their first
+principal components (PCA variants), then the ball carrier's role (ROLE). A variant can leave out LOAD or ROLE.
+"""
+import warnings
+
+import numpy as np
+
+FPS = 25
+LOAD = ["effort_P", "effort_D"]
+STATE = ["time_since_switch", "switches_40s", "switches_120s", "poss_share_60s", "poss_share_300s"]
+REST = (STATE + ["ball_x", "ball_y_abs", "control_P", "proximity_ratio", "pressure_carrier", "support_area",
+                 "ball_speed", "ball_free", "near_touchline", "near_goalline", "out_soon",
+                 "pressure_change_3s", "ball_progress_3s", "control_change_3s",
+                 "ball_in_flight", "reach_margin_path", "flight_margin", "flight_lane_opp", "flight_receiver_dist"])
+ROLE = ["carrier_depth", "carrier_is_gk", "carrier_width"]
+TEMPO_FRAMES = 10 * 60 * FPS          # last 10 minutes of the half (clock time)
+ROLE_FRAMES = 5 * 60 * FPS            # positions of the last 5 minutes define each player's role
+HALF_WIDTH = 34.0
+
+
+# ---------------------------------------------------------------- part B: tempo of the match
+
+def tempo(tracking):
+    """Possession changes per minute of play over the last 10 minutes before the cutoff (NaN if < 0.5 min of play).
+    A frame counts when the ball is in play and possession is known (1 or 2); a change is counted only between two
+    consecutive such frames, so 'unavailable' (0) never creates a change."""
+    poss = np.asarray(tracking["possession"])[-TEMPO_FRAMES:]
+    ok = np.asarray(tracking["active"], bool)[-TEMPO_FRAMES:] & (poss > 0)
+    minutes = ok.sum() / FPS / 60
+    if minutes < 0.5:
+        return np.nan
+    both = ok[1:] & ok[:-1]
+    return float(np.sum((poss[1:] != poss[:-1]) & both) / minutes)
+
+
+def n_changes(tempo_value, w):
+    t = tempo_value if np.isfinite(tempo_value) else float(w["tempo_median"])
+    return int(np.clip(np.rint(float(w["tempo_k"]) * t), 0, 39))
+
+
+# ---------------------------------------------------------------- part A: role of the ball carrier
+
+def carrier_role(tracking, p0):
+    """Carrier = player of team p0 nearest to the ball at the cutoff. Each player's role comes from his mean position
+    over the last 5 minutes of play: goalkeeper = the player farthest from his team's median x; depth = rank of the
+    carrier among his outfield team-mates towards the goal they attack (0 = deepest, 1 = most advanced);
+    width = |mean y| / 34 m. Returns NaN values when they cannot be computed."""
+    out = {k: np.nan for k in ROLE}
+    team = "home" if int(p0) == 1 else "away"
+    xy = np.asarray(tracking[team], float)
+    act = np.asarray(tracking["active"], bool)
+    ball = np.asarray(tracking["ball"], float)
+    c = len(act) - 1
+    a = max(0, c - ROLE_FRAMES)
+    sel = np.where(act[a:c + 1])[0] + a
+    if len(sel) == 0 or not np.isfinite(ball[c]).all():
+        return out
+    with warnings.catch_warnings():                       # a player absent for 5 minutes -> NaN, no warning
+        warnings.simplefilter("ignore", RuntimeWarning)
+        mx = np.nanmean(xy[sel, :, 0], axis=0)
+        my = np.nanmean(xy[sel, :, 1], axis=0)
+    ok = np.isfinite(mx) & np.isfinite(xy[c, :, 0]) & np.isfinite(xy[c, :, 1])
+    if ok.sum() < 3:
+        return out
+    dist = np.where(ok, np.hypot(xy[c, :, 0] - ball[c, 0], xy[c, :, 1] - ball[c, 1]), np.inf)
+    car = int(np.argmin(dist))
+    med = np.median(mx[ok])
+    gk = int(np.argmax(np.where(ok, np.abs(mx - med), -1.0)))
+    depth = -np.sign(mx[gk] - med) * mx                 # larger = nearer the goal the team attacks
+    outfield = [i for i in np.where(ok)[0] if i != gk]
+    if car == gk:
+        out["carrier_depth"], out["carrier_is_gk"] = 0.0, 1.0
+    else:
+        n = len(outfield)
+        out["carrier_depth"] = float(np.mean(depth[outfield] < depth[car])) * n / max(n - 1, 1)
+        out["carrier_is_gk"] = 0.0
+    out["carrier_width"] = float(abs(my[car]) / HALF_WIDTH)
+    return out
+
+
+# ---------------------------------------------------------------- part A: design and probabilities
+
+def names_of(w):
+    return {"load": [str(s) for s in w["names_load"]], "rest": [str(s) for s in w["names_rest"]],
+            "role": [str(s) for s in w["names_role"]]}
+
+
+def _prep(X, w, block):
+    X = np.where(np.isfinite(X), X, np.nan)
+    return (np.where(np.isnan(X), w[f"{block}_median"], X) - w[f"{block}_mean"]) / w[f"{block}_scale"]
+
+
+def design(raw, w):
+    """raw: dict block -> 2-D array (rows x variables, in the order of names_of(w)). Returns the matrix of part A:
+    [load | rest or principal components | role]."""
+    cols = []
+    if int(w["use_load"]):
+        cols.append(_prep(raw["load"], w, "load"))
+    z = _prep(raw["rest"], w, "rest")
+    if int(w["use_pca"]):
+        z = (z - w["pca_mean"]) @ w["pca_V"] / w["pca_sd"]
+    cols.append(z)
+    if int(w["use_role"]):
+        cols.append(_prep(raw["role"], w, "role"))
+    return np.column_stack(cols)
+
+
+def probabilities(Z, w):
+    logit = np.clip(Z @ w["coef"].T + w["intercept"], -30, 30)
+    return 1 / (1 + np.exp(-logit))
+
+
+# ---------------------------------------------------------------- part C: decoding
+
+def decode(Q, n):
+    """Q: (windows, 40) probabilities of keeping; n: (windows,) number of changes. Returns (windows, 40) booleans
+    (True = the team on the ball at the cutoff keeps the second): the sequence with exactly n changes that maximises
+    the expected number of seconds right (sum of q for 'keep', 1 - q for 'lose')."""
+    Q = np.atleast_2d(np.asarray(Q, float))
+    n = np.atleast_1d(np.asarray(n, int))
+    N, T = Q.shape
+    K = int(n.max()) if len(n) else 0
+    reward = np.stack([1 - Q, Q], axis=2)
+    neg = -1e18
+    dp = np.full((N, K + 1, 2), neg)
+    dp[:, 0, :] = reward[:, 0, :]
+    back = np.zeros((N, T, K + 1, 2), dtype=np.int8)
+    for b in range(1, T):
+        new = np.full_like(dp, neg)
+        for lab in (0, 1):
+            stay = dp[:, :, lab]
+            change = np.concatenate([np.full((N, 1), neg), dp[:, :-1, 1 - lab]], axis=1)
+            pick = change > stay
+            new[:, :, lab] = np.where(pick, change, stay) + reward[:, b, lab][:, None]
+            back[:, b, :, lab] = pick
+        dp = new
+    rows = np.arange(N)
+    lab = np.argmax(dp[rows, n, :], axis=1)
+    k = n.copy()
+    keep = np.zeros((N, T), bool)
+    for b in range(T - 1, -1, -1):
+        keep[:, b] = lab == 1
+        ch = back[rows, b, k, lab].astype(bool) if b > 0 else np.zeros(N, bool)
+        k = np.where(ch, k - 1, k)
+        lab = np.where(ch, 1 - lab, lab)
+    return keep
+
+
+def frame_labels(keep, p0):
+    """(windows, 40) keep booleans -> (windows, 1000) labels 1 = Home, 2 = Away."""
+    p0 = np.atleast_1d(np.asarray(p0, int))
+    return np.repeat(np.where(keep, p0[:, None], 3 - p0[:, None]), FPS, axis=1).astype(np.int64)
