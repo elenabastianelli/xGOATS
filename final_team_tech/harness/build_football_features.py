@@ -2,7 +2,7 @@
 [TASK 1, 13 Dec, Elena's list] Elena's football variables (submission/t1_football_features.py) for every official
 window of the 6 matches, computed on the kit's own prefix() (= exactly what predict() receives on Codabench).
 Needs the converted matches (CODABENCH_DIR in paths.py) and outputs/windows/*.npz (window ids and p0).
-Run from final_team_tech/:  python harness/build_football_features.py      Output: outputs/windows_football/<match>.npz
+Run from final_team_tech/:  python harness/build_football_features.py      Output: outputs/windows_football/<match>.npz (features = NAMES, features2 = NAMES2)
 """
 import importlib.util
 import json
@@ -32,10 +32,14 @@ def build(m):
         with np.load(CODABENCH_DIR / m / f"{half}.npz", allow_pickle=False) as d:
             data = {k: d[k] for k in d.files}
         for win in [x for x in man["windows"]["task1"] if x["half"] == half]:
-            f = ff.football_features(history.prefix(data, win["cutoff_index"]), int(p0[win["id"]]))
-            rows[win["id"]] = [f[k] for k in ff.NAMES]
+            tr = history.prefix(data, win["cutoff_index"])
+            f = ff.football_features(tr, int(p0[win["id"]]))
+            f.update(ff.more_features(tr, int(p0[win["id"]])))
+            rows[win["id"]] = [f[k] for k in ff.NAMES + ff.NAMES2]
     X = np.array([rows[i] for i in w["ids"]], float)
-    np.savez_compressed(OUT / f"{m}.npz", ids=w["ids"], names=np.array(ff.NAMES), features=X)
+    n1 = len(ff.NAMES)
+    np.savez_compressed(OUT / f"{m}.npz", ids=w["ids"], names=np.array(ff.NAMES), features=X[:, :n1],
+                        names2=np.array(ff.NAMES2), features2=X[:, n1:])
     return m, X.shape, np.isnan(X).sum(axis=0)
 
 
@@ -43,4 +47,4 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     with Pool(6) as pool:
         for m, shape, nan in pool.map(build, sys.argv[1:] or MATCHES):
-            print(m, shape, "NaN per column:", dict((n, int(k)) for n, k in zip(ff.NAMES, nan) if k), flush=True)
+            print(m, shape, "NaN per column:", dict((n, int(k)) for n, k in zip(ff.NAMES + ff.NAMES2, nan) if k), flush=True)

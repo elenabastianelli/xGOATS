@@ -51,6 +51,19 @@ NAMES = ["duel_age", "duel_win_share_P", "duels_10s", "duels_20s", "duels_30s", 
          "corners_P", "corners_D", "fk_att_P", "fk_att_D", "hull_area_P", "hull_area_D"]
 SHAPE_FROM_EXTRA = ["length_P", "length_D", "width_P", "width_D", "pca_cos_P", "pca_cos_D"]
 
+# second list (13 Dec, Elena): clearances of the last 5 minutes and the score
+#   clearances_5min   OtherBallAction with DefensiveClearance in the last 300 s, both teams
+#   goals_P, goals_D  goals of the current half so far, from the tracking: after a goal the ball restarts from the
+#                     centre spot (first in-play frame after >= 15 s of dead ball, ball within 2 m of the centre, not
+#                     the kick-off of the half); the team with the ball at the restart is the one that conceded.
+#                     On the 6 matches this finds 14 of the 16 goals, side included; the 2 it misses have no restart
+#                     after them in that half, so no window comes after them. The history holds the current half only:
+#                     in the second half the goals of the first half are NOT known.
+#   goal_diff_P       goals_P - goals_D
+NAMES2 = ["clearances_5min", "goals_P", "goals_D", "goal_diff_P"]
+RESTART_DEAD_S = 15.0
+RESTART_CENTRE_M = 2.0
+
 
 def club_sides(attrs, home_ids, away_ids):
     """DFL club id -> 1 (home) / 2 (away), from the players named in the events."""
@@ -189,4 +202,37 @@ def football_features(tracking, p0):
         if len(pts) >= 4:
             pts = pts[np.argsort(sgn * pts[:, 0])[1:]]
             f[f"hull_area_{name}"] = hull_area(pts)
+    return f
+
+
+def goals_conceded(tracking):
+    """Sides (1 home, 2 away) that conceded, one per goal of the history (see NAMES2)."""
+    act = np.asarray(tracking["active"], bool)
+    ball = np.asarray(tracking["ball"], float)
+    pos = np.asarray(tracking["possession"])
+    t = np.asarray(tracking["time"], float)
+    out = []
+    for j in np.flatnonzero(act[1:] & ~act[:-1]) + 1:
+        prev = np.flatnonzero(act[:j])
+        if not len(prev) or t[j] - t[prev[-1]] < RESTART_DEAD_S:
+            continue
+        if np.isfinite(ball[j]).all() and np.abs(ball[j]).max() < RESTART_CENTRE_M:
+            k = np.flatnonzero(np.isin(pos[j:j + 50], (1, 2)))
+            if len(k):
+                out.append(int(pos[j + k[0]]))
+    return out
+
+
+def more_features(tracking, p0):
+    t_now = float(np.asarray(tracking["time"])[-1])
+    types = [str(x) for x in np.asarray(tracking["event_type"])]
+    et = np.asarray(tracking["event_time"], float)
+    attrs = [json.loads(str(a)) if str(a) else {} for a in np.asarray(tracking["event_attributes"])]
+    f = {"clearances_5min": float(sum(1 for i, (typ, a) in enumerate(zip(types, attrs))
+                                      if typ == "OtherBallAction" and a.get("DefensiveClearance") == "true"
+                                      and t_now - et[i] <= 300))}
+    conceded = goals_conceded(tracking)
+    f["goals_P"] = float(sum(c != p0 for c in conceded))
+    f["goals_D"] = float(sum(c == p0 for c in conceded))
+    f["goal_diff_P"] = f["goals_P"] - f["goals_D"]
     return f

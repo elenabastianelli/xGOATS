@@ -283,3 +283,32 @@ the control. Official: mean single-match F1 0.6473.
   training matches, each left out in turn, then scored on the left-out match): `long_pass_share_P` is chosen in 5 of 6
   folds (`gk_dist_team` when J03WMX is left out). Mean single-match F1 0.6544 vs 0.6473, better in 4 of 6 matches.
   This is the honest estimate of "keep the best variable": +0.007.
+
+### 7c. The 4 variants with Elena's new variables (13 Dec)
+
+`harness/phase9_task1_four_models_plus.py`. New columns next to part A (no PCA unless said):
+- `plus_all` (8): long and short pass shares of both teams, `clearances_5min` (clearances of the last 5 minutes,
+  new), `d_behind_ball` and `p_ahead_ball` (players behind / ahead of the ball line, block E), `goal_diff_P` (goal
+  difference of the current half for the team on the ball, new; goals found in the tracking from the restarts at the
+  centre spot: 14 of the 16 goals, the other 2 have no restart after them; first-half goals are not known in the
+  second half, because `predict()` receives one half);
+- `plus_P` (6): the same without the two shares of the team without the ball;
+- `plus_pass_P` (2): long and short pass share of the team on the ball;
+- `plus_long` (1): `long_pass_share_P` only.
+
+Mean single-match F1, each match left out once (better than its base, of 6; J03WPY):
+
+| Base | Base | + plus_all | + plus_P | + plus_pass_P | + plus_long |
+|---|---|---|---|---|---|
+| pca_role_load (official) | 0.6473 (PY 0.611) | 0.6455 (4; 0.589) | 0.6554 (4; 0.603) | 0.6595 (4; 0.625) | **0.6613 (5; 0.626)** |
+| pca_role_noload | 0.6474 (0.599) | 0.6466 (3; 0.602) | 0.6514 (4; 0.615) | 0.6587 (5; 0.622) | **0.6604 (5; 0.623)** |
+| full_role_load | 0.6419 (0.620) | 0.6498 (4; 0.604) | 0.6532 (4; 0.619) | 0.6538 (5; 0.623) | 0.6536 (5; 0.623) |
+| full_role_noload | 0.6397 (0.611) | 0.6467 (3; 0.610) | 0.6471 (5; 0.620) | 0.6535 (4; 0.625) | 0.6520 (4; 0.626) |
+
+`plus_all` inside the PCA of the 24 (6 / 8 / 10 components chosen inside the training matches): 0.6537 (5; 0.622).
+The never-tried variables alone on the official model: `clearances_5min` 0.6408 (2/6; 12 to 38 clearances per
+match), `goal_diff_P` 0.6427 (2/6), `d_behind_ball` 0.6491 (4/6), `p_ahead_ball` 0.6476 (3/6). `d_behind_ball` and
+`p_ahead_ball` are strong on their own (AUC 0.13 and 0.17) but say where the ball is, which `ball_x` already says.
+
+Reading: the long-pass share of the team on the ball helps all 4 variants (+0.012 to +0.014, 4–5 of 6 matches, J03WPY
+better in all 4). Every other addition dilutes it. The honest estimate of choosing it is +0.007 (7b, part 2).
