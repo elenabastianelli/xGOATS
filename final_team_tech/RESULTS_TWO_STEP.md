@@ -216,3 +216,52 @@ python harness/make_two_step_packages.py         # the 8 zips + local kit runs (
 python harness/check_final.py                    # acceptance checks (about 1.5 minutes)
 python run_final.py                              # the one-command check on the public match
 ```
+
+## 7. Test, 13 Dec: more football information in part A, with PCA (not adopted)
+
+Elena's list: 37 new variables (`submission/t1_football_features.py`, built by `harness/build_football_features.py`
+on the kit's own `prefix()`). "Half" means what `predict()` receives: the history holds the current half only.
+- duels: age of the last duel, share of the duels of the half won by each team, duels in the last 10 / 20 / 30 s,
+  duels of the last 30 s that changed possession;
+- age of the last clearance; the last ball claim (age, team);
+- per team, in the half: share of high passes, of long passes and of short passes; shots; possession share;
+- the last cross (age, team), the last goalkeeper throw-out or punt (age, team), the last dribble (age, team,
+  successful or not). Codabench's events do not say "cross": a Play with `Rotation` or `FlatCross = true`; on the raw
+  DFL files this finds all 123 crosses plus 34 other passes;
+- per team: corners, and free kicks taken beyond the attacking three-quarter line (ball position from tracking);
+- shape: length, width and orientation of the main axis of each team (already built for blocks E / E2), and the area
+  of the convex hull of the outfield players.
+
+Parts B and C do not change, so the switch error stays 1.86. Each match left out once, kit scoring:
+
+| Part A | Pooled F1 | Mean single-match F1 | J03WMX | J03WOH | J03WOY | J03WPY | J03WQQ | J03WR9 | Better than official |
+|---|---|---|---|---|---|---|---|---|---|
+| Persistence | 0.685 | 0.642 | 0.687 | 0.621 | 0.647 | 0.642 | 0.663 | 0.594 | |
+| **Official** (PCA of the 24, 6 components) | 0.695 | 0.647 | 0.652 | 0.645 | 0.670 | 0.611 | 0.676 | 0.630 | |
+| PCA of the 24 + 37, 6 components (43 % of the variance) | 0.691 | 0.646 | 0.641 | 0.657 | 0.659 | 0.619 | 0.675 | 0.624 | 2 / 6 |
+| Same, components chosen inside the training matches | (chose 6 in every fold: same row) | | | | | | | | |
+| Official + separate PCA of the 37 (2 components chosen) | 0.694 | 0.644 | 0.659 | 0.641 | 0.661 | 0.601 | 0.677 | 0.625 | 2 / 6 |
+| Official + screened new variables, no PCA | 0.698 | 0.652 | 0.684 | 0.649 | 0.666 | 0.621 | 0.673 | 0.621 | 3 / 6 |
+| Screened new variables inside the PCA of the 24 | 0.693 | 0.646 | 0.655 | 0.645 | 0.664 | 0.605 | 0.684 | 0.623 | 3 / 6 |
+
+"Screened" = the new variables that, on their own, rank "the team on the ball loses it within 5 s" with
+|AUC − 0.5| ≥ 0.10 in the training windows, in the same direction in every training match (chosen again in each
+fold). They are almost always `width_P`, `hull_area_P`, `duels_10s`, `duels_20s`. The 0.10 was fixed before running;
+with 0.05 / 0.08 / 0.12 / 0.15 the mean single-match F1 is 0.653 / 0.651 / 0.651 / 0.645, better than the official
+model in 3 / 2 / 2 / 1 matches. No robust gain.
+
+Why:
+- Each variable alone (AUC, all 1,839 windows, 0.5 = no information): the strongest new ones are `width_P` 0.27 and
+  `hull_area_P` 0.29 (a spread-out team on the ball loses it less), then `duels_10s` 0.62 and `length_D` 0.62. The
+  official variables are stronger (`reach_margin_path` 0.15, `proximity_ratio` 0.23, `ball_x` 0.71), and
+  `width_P` / `hull_area_P` overlap with them (correlation 0.49 / 0.45 with `time_since_switch`, 0.41 / 0.43 with
+  `support_area`).
+- The rare events (a cross in the last 30 s in 11 % of the windows, a goalkeeper distribution in 13 %, a clearance or
+  a dribble in 4 %) and the totals of the half (shots, corners, free kicks, pass shares) have AUC 0.48–0.52, with a
+  direction that changes from match to match.
+- PCA keeps the directions in which the variables vary most; it does not look at the target. With 61 variables the
+  first 6 components keep 43 % of the variance (64 % with the 24) and are taken by the new variables that vary
+  together, not by the risk of losing the ball.
+
+How to run (from `final_team_tech/`): `python harness/build_football_features.py` (seconds), then
+`python harness/phase9_task1_football_pca.py` (about 30 s) → `outputs/phase9/task1_football_pca.json`.
