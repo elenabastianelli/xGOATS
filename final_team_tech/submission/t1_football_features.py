@@ -1,5 +1,5 @@
 """
-[TASK 1, 13 Dec, Elena's list: experimental, NOT in the submitted model] More football information for part A of the
+[TASK 1, 13 Dec, Elena's list] More football information for part A of the
 two-step model ("where"). NumPy only; everything comes from the Codabench `tracking` history up to the cutoff (the
 kit's prefix() already keeps only events whose event time AND availability time are <= the cutoff, and only the
 current half). View of the team on the ball at the cutoff, P; the other team is D.
@@ -31,6 +31,8 @@ Dribbling (TacklingGame with DribbleEvaluation; the dribbler is the player with 
 Set pieces of the half: corners_P, corners_D; free kicks taken beyond the attacking three-quarter line (the last
   quarter of the pitch towards the goal the taking team attacks, |x| >= 26.25 m on that side; ball position at the
   free kick, nearest tracked frame within 2 s): fk_att_P, fk_att_D
+pass_shares() (used by the "_plus" variants of the submission, forecast_model.py): long_pass_share_P and
+  short_pass_share_P only, computed exactly as in football_features(); the rest of this file is for the tests.
 Shape: hull_area_P, hull_area_D = area (m^2) of the convex hull of the outfield players at the cutoff (goalkeeper =
   the deepest player). Length, width and the orientation of the main axis are already in t1_extra_features.py
   (blocks E and E2: length_P/_D, width_P/_D, pca_cos_P/_D).
@@ -95,6 +97,19 @@ def hull_area(pts):
         upper.append(p)
     h = np.array(lower[:-1] + upper[:-1])
     return float(0.5 * abs(np.dot(h[:, 0], np.roll(h[:, 1], -1)) - np.dot(h[:, 1], np.roll(h[:, 0], -1))))
+
+
+def pass_shares(tracking, p0):
+    """long_pass_share_P, short_pass_share_P: shares of the passes (Play) of the half so far of the team on the ball
+    (p0) with Distance = long / short (1/3 each if it has no pass yet). Same values as football_features()."""
+    attrs = [json.loads(str(a)) if str(a) else {} for a, typ in
+             zip(np.asarray(tracking["event_attributes"]), np.asarray(tracking["event_type"])) if str(typ) == "Play"]
+    sides = club_sides([json.loads(str(a)) if str(a) else {} for a in np.asarray(tracking["event_attributes"])],
+                       set(np.asarray(tracking["home_ids"]).tolist()), set(np.asarray(tracking["away_ids"]).tolist()))
+    own = [a for a in attrs if a.get("Team") in sides and sides[a["Team"]] == p0]
+    n = len(own)
+    return {"long_pass_share_P": sum(a.get("Distance") == "long" for a in own) / n if n else 1 / 3,
+            "short_pass_share_P": sum(a.get("Distance") == "short" for a in own) / n if n else 1 / 3}
 
 
 def football_features(tracking, p0):
