@@ -10,7 +10,9 @@ so the same code computes the variables and the forecast in both places. NumPy o
                      on average according to q (exact search, dynamic programming). Each second -> 25 frames.
 
 Variables of part A, in this order: physical load first (LOAD), then the 24 other variables (REST) or their first
-principal components (PCA variants), then the ball carrier's role (ROLE). A variant can leave out LOAD or ROLE.
+principal components (PCA variants), then (the "_plus" variants, 13 Dec) the 4 football variables PLUS as they are, then
+the ball carrier's role (ROLE). A variant can leave out LOAD, PLUS or ROLE; weight files without "use_plus" have no
+PLUS block (the variants of 12 Dec).
 """
 import warnings
 
@@ -24,6 +26,7 @@ REST = (STATE + ["ball_x", "ball_y_abs", "control_P", "proximity_ratio", "pressu
                  "pressure_change_3s", "ball_progress_3s", "control_change_3s",
                  "ball_in_flight", "reach_margin_path", "flight_margin", "flight_lane_opp", "flight_receiver_dist"])
 ROLE = ["carrier_depth", "carrier_is_gk", "carrier_width"]
+PLUS = ["long_pass_share_P", "short_pass_share_P", "d_behind_ball", "p_ahead_ball"]   # 13 Dec (Elena)
 TEMPO_FRAMES = 10 * 60 * FPS          # last 10 minutes of the half (clock time)
 ROLE_FRAMES = 5 * 60 * FPS            # positions of the last 5 minutes define each player's role
 HALF_WIDTH = 34.0
@@ -92,8 +95,11 @@ def carrier_role(tracking, p0):
 # ---------------------------------------------------------------- part A: design and probabilities
 
 def names_of(w):
-    return {"load": [str(s) for s in w["names_load"]], "rest": [str(s) for s in w["names_rest"]],
-            "role": [str(s) for s in w["names_role"]]}
+    names = {"load": [str(s) for s in w["names_load"]], "rest": [str(s) for s in w["names_rest"]],
+             "role": [str(s) for s in w["names_role"]]}
+    if int(w.get("use_plus", 0)):
+        names["plus"] = [str(s) for s in w["names_plus"]]
+    return names
 
 
 def _prep(X, w, block):
@@ -103,7 +109,7 @@ def _prep(X, w, block):
 
 def design(raw, w):
     """raw: dict block -> 2-D array (rows x variables, in the order of names_of(w)). Returns the matrix of part A:
-    [load | rest or principal components | role]."""
+    [load | rest or principal components | plus | role]."""
     cols = []
     if int(w["use_load"]):
         cols.append(_prep(raw["load"], w, "load"))
@@ -111,6 +117,8 @@ def design(raw, w):
     if int(w["use_pca"]):
         z = (z - w["pca_mean"]) @ w["pca_V"] / w["pca_sd"]
     cols.append(z)
+    if int(w.get("use_plus", 0)):
+        cols.append(_prep(raw["plus"], w, "plus"))
     if int(w["use_role"]):
         cols.append(_prep(raw["role"], w, "role"))
     return np.column_stack(cols)

@@ -12,7 +12,11 @@ FINAL_PLAN Phase 6 + code review (10 Dec; Task 1 = two-step model since 12 Dec):
 3. Formats: Task 1 int (1000,) in {1, 2}; Task 2 finite (1000, 2) in [0, 1], rows sum to 1; Task 3 int (2,) in {0, 1, 2}.
 4. Repeatable: the same window twice -> identical outputs.  5. No memory between calls: A, B, A -> same A.
 Run from final_team_tech/ (environment xgoats-codabench):  python harness/check_final.py   (exits with an error if a test fails)
+Another Task 1 weights file (13 Dec, e.g. a "_plus" variant):
+    python harness/check_final.py --task1 outputs/two_step/pca_role_load_plus.npz
+(the submission folder is copied to outputs/check_final/submission with that file as task1_two_step.npz).
 """
+import argparse
 import importlib.util
 import json
 import shutil
@@ -28,6 +32,7 @@ SUB = ROOT / "submission"
 sys.path.insert(0, str(SUB)); sys.path.insert(0, str(KIT / "ingestion_program")); sys.path.insert(0, str(ROOT / "harness"))
 import tt2_features as tf  # noqa: E402
 import t1_extra_features as tx  # noqa: E402
+import t1_football_features as tff  # noqa: E402
 import two_step as ts  # noqa: E402
 from history import prefix  # noqa: E402
 import harness as hs  # noqa: E402
@@ -38,10 +43,21 @@ from forecast_model import ForecastModel  # noqa: E402
 from control_model import ControlModel  # noqa: E402
 from event_model import EventModel  # noqa: E402
 
-W = dict(np.load(SUB / "final_weights.npz"))
-W1 = dict(np.load(SUB / "task1_two_step.npz"))
 FAIL = []
 OUT = ROOT / "outputs" / "check_final"
+_ap = argparse.ArgumentParser(description="Acceptance checks of the final submission.")
+_ap.add_argument("--task1", help="Task 1 weights to check instead of submission/task1_two_step.npz")
+ARGS = _ap.parse_args()
+if OUT.exists():
+    shutil.rmtree(OUT)
+if ARGS.task1:
+    shutil.copytree(SUB, OUT / "submission", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(ARGS.task1, OUT / "submission" / "task1_two_step.npz")
+    SUB = OUT / "submission"
+W = dict(np.load(SUB / "final_weights.npz"))
+W1 = dict(np.load(SUB / "task1_two_step.npz"))
+print(f"Task 1 weights: {ARGS.task1 or 'submission/task1_two_step.npz'} "
+      f"(variant {W1.get('variant', '?')}, plus block: {bool(int(W1.get('use_plus', 0)))})")
 
 
 def harness_predictions(D, rows):
@@ -69,8 +85,6 @@ def harness_predictions(D, rows):
 
 # ---------------------------------------------------------------- 1. training = Codabench
 D = tt.D                                                # hs.load() + pass in flight, role, tempo columns
-if OUT.exists():
-    shutil.rmtree(OUT)
 for match in ("J03WMX", "J03WQQ"):
     inp = OUT / match / "input"; inp.mkdir(parents=True)
     man = json.loads((CODABENCH_DIR / match / "manifest.json").read_text())
@@ -119,7 +133,8 @@ for match in ("J03WQQ", "J03WOH"):
                 f = tf.cutoff_features(variant)
                 p0 = int(f["p0"])
                 feats = {**f, **tf.lagged_features(f, variant), **tx.extra_features(variant, p0, f["time_since_switch"]),
-                         **ts.carrier_role(variant, p0), "tempo_10min": ts.tempo(variant)}
+                         **ts.carrier_role(variant, p0), "tempo_10min": ts.tempo(variant),
+                         **tff.pass_shares(variant, p0)}
                 outs.append((feats, fm.predict(variant), cm.predict(variant), em.predict(variant)))
             ref = outs[0]
             for o in outs[1:]:

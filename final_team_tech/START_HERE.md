@@ -61,6 +61,12 @@ minutes says how many changes to expect, and the logistic regressions say where.
 better than the staff baseline in 6 of 6 matches. Details, the 4 variants (with/without load, PCA or not) and the
 checks: `RESULTS_TWO_STEP.md`. The graph and the tables below this one describe the 10 Dec model.
 
+**Candidate, 13 Dec (`_plus` zips, not yet the model in `submission/task1_two_step.npz`):** the same model with 4 more
+football variables in the "where" step: the share of long and of short passes of the team on the ball in this half,
+and the players behind / ahead of the ball. Mean single-match F1 0.647 → 0.662, better in 5 of 6 matches; J03WPY
+0.611 → 0.626; switch error unchanged. Zips: `outputs/packages/pca_role_load_plus.zip` (Final Evaluation) and
+`outputs/packages/pca_role_load_plus_without_J03WPY.zip` (Model Testing). Details: `RESULTS_TWO_STEP.md`, section 7.
+
 ### Task 2, pitch control (error in percentage points, lower = better)
 
 ![Task 2 results](figures/task2_results.png)

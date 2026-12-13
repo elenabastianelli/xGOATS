@@ -327,3 +327,28 @@ better in all 4). Every other addition dilutes it. The honest estimate of choosi
 Official + `plus_pass_behind_P` by match: J03WMX +0.034, J03WOH +0.033, J03WOY −0.005, J03WPY +0.015, J03WQQ +0.001,
 J03WR9 +0.010. With PCA, the players behind the ball add nothing to the long-pass share (+0.0006); without PCA they add
 +0.004. The shares of the team without the ball make every variant worse.
+
+### 7d. The `_plus` variants as Codabench packages (13 Dec, Elena)
+
+The 4 variants + `plus_pass_behind_P` of 7c are now real variants: `two_step.PLUS` (long and short pass share of the
+team on the ball, `d_behind_ball`, `p_ahead_ball`), a "plus" block in `two_step.design` (after the PCA / the 24, before
+the role; files without `use_plus` work as before), `t1_football_features.pass_shares` called by `forecast_model.py`.
+- `python harness/train_two_step.py --evaluate`: the same numbers as 7c (e.g. `pca_role_load_plus` 0.686 / 0.678 /
+  0.665 / 0.626 / 0.677 / 0.640). Retraining leaves the 8 weight files of 12 Dec bit-identical, and
+  `submission/task1_two_step.npz` is still `pca_role_load`.
+- `pass_shares` at the cutoff = the training values in all 1,839 windows (0 differences).
+- `python harness/check_final.py --task1 outputs/two_step/pca_role_load_plus.npz`: PASS (0 of 870,000 Task 1 labels
+  differ between training and the kit's ingestion; 41 cutoffs with the future scrambled or the match cut, the pass
+  shares included). `check_final.py` on the official weights: PASS.
+- `python harness/make_two_step_packages.py pca_role_load_plus pca_role_noload_plus full_role_load_plus full_role_noload_plus`:
+
+| Zip | J03WMX (public, in-sample) F1 / error | J03WPY (Model Testing) F1 / error |
+|---|---|---|
+| `pca_role_load_plus.zip` | 0.709 / 2.28 | in-sample |
+| `pca_role_load_plus_without_J03WPY.zip` | 0.704 / 2.26 | **0.626 / 2.04** |
+| `pca_role_noload_plus_without_J03WPY.zip` | 0.706 / 2.26 | 0.626 / 2.04 |
+| `full_role_load_plus_without_J03WPY.zip` | 0.734 / 2.26 | 0.625 / 2.04 |
+| `full_role_noload_plus_without_J03WPY.zip` | 0.726 / 2.26 | 0.626 / 2.04 |
+
+Task 2 in every zip as in section 3 (J03WPY: 4.25 / 8.82 / 9.92 / 11.51); Task 3 baseline. The J03WPY scores equal
+the left-out scores of the test, as for the 12 Dec zips.

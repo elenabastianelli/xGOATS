@@ -10,7 +10,9 @@ that both tasks are scored fairly on the Model Testing match.
 Checks: the kit's ingestion + scoring on the public match J03WMX (in-sample for the 6-match packages: it only shows the
 package runs) and, for the packages trained without J03WPY, on J03WPY: the score the Model Testing leaderboard should
 show (10 Dec: two leaderboard rows reproduced exactly this way).
-Run from final_team_tech/ (Python 3.11 + the kit's requirements):  python harness/make_two_step_packages.py
+13 Dec: also the 4 "_plus" variants (4 football variables more in part A; t1_football_features.py is in every package).
+Run from final_team_tech/ (Python 3.11 + the kit's requirements):  python harness/make_two_step_packages.py [variant ...]
+(no variant = all 8; e.g. "python harness/make_two_step_packages.py pca_role_load_plus" builds only that one, both zips)
 """
 import importlib.util
 import json
@@ -28,8 +30,9 @@ from paths import CODABENCH_DIR, KIT_DIR, PUBLIC_DIR  # noqa: E402
 
 SUB = ROOT / "submission"
 FILES = ["forecast_model.py", "control_model.py", "event_model.py", "tt2_features.py", "t1_extra_features.py",
-         "two_step.py", "final_weights.npz"]
+         "t1_football_features.py", "two_step.py", "final_weights.npz"]
 VARIANTS = ["pca_role_load", "pca_role_noload", "full_role_load", "full_role_noload"]
+VARIANTS += [f"{v}_plus" for v in VARIANTS]
 OUT = ROOT / "outputs" / "packages"
 _s = importlib.util.spec_from_file_location("kit_scoring", KIT_DIR / "scoring_program" / "scoring.py")
 kit_scoring = importlib.util.module_from_spec(_s); _s.loader.exec_module(kit_scoring)
@@ -73,6 +76,7 @@ def holdout_input(match):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    VARIANTS = [v for v in VARIANTS if v in sys.argv[1:]] or VARIANTS
     for v in VARIANTS:                                  # 13 Dec: remove only this script's own folders and zips;
         for suffix in ("", "_without_J03WPY"):          # other files in outputs/packages/ (e.g. hand-made zips) stay
             shutil.rmtree(OUT / (v + suffix), ignore_errors=True)
@@ -97,5 +101,6 @@ if __name__ == "__main__":
             report[name] = s
             line = "  ".join(f"{k}: F1 {x['macro_f1']:.4f} MAE {x['switch_count_mae']:.3f}" for k, x in s.items())
             print(f"{name:32s} {line}", flush=True)
-    (OUT / "packages.json").write_text(json.dumps(report, indent=1))
+    old = json.loads((OUT / "packages.json").read_text()) if (OUT / "packages.json").exists() else {}
+    (OUT / "packages.json").write_text(json.dumps({**old, **report}, indent=1))
     print(f"\nzips in {OUT.relative_to(ROOT)}/")

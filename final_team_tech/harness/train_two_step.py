@@ -7,13 +7,16 @@ Variants (part A; parts B and C are the same in all four):
   pca_role_noload    the same without load
   full_role_load     load first, the 24 other variables as they are, the carrier's role
   full_role_noload   the same without load
+  <variant>_plus     (13 Dec, Elena) the same 4, plus 4 football variables as they are, before the role: long and short
+                     pass share of the team on the ball (t1_football_features.pass_shares) and the players behind /
+                     ahead of the ball (d_behind_ball, p_ahead_ball, block E of t1_extra_features). RESULTS_TWO_STEP.md 7c.
 Part B: N = round(k * tempo of the last 10 minutes); k = median regression through the origin on the training windows.
 Part C: exact decoding with N changes. Penalty C of the 40 logistic regressions: chosen inside the training matches
 (each one left out once, mean log-loss), grid 0.01 / 0.1 / 1, as in train_final.py. PCA_K = 6: the number chosen inside
 the training matches in 5 of 6 folds on 12 Dec (Corso/.../due-passi/risultati_selezione_pca.json).
 
-Needs outputs/windows, outputs/windows_t1extra (harness/build_t1_extra.py) and outputs/windows_twostep
-(harness/build_two_step_features.py). Run from final_team_tech/ (Python 3.11 + numpy):
+Needs outputs/windows, outputs/windows_t1extra (harness/build_t1_extra.py), outputs/windows_twostep
+(harness/build_two_step_features.py) and outputs/windows_football (harness/build_football_features.py). Run from final_team_tech/ (Python 3.11 + numpy):
     python harness/train_two_step.py --evaluate          # each match left out once, all variants -> table + json
     python harness/train_two_step.py                     # all 6 matches -> outputs/two_step/<variant>.npz and
                                                          #   submission/task1_two_step.npz (= the official variant)
@@ -38,6 +41,7 @@ VARIANTS = {"pca_role_load": dict(pca=True, load=True, role=True),
             "pca_role_noload": dict(pca=True, load=False, role=True),
             "full_role_load": dict(pca=False, load=True, role=True),
             "full_role_noload": dict(pca=False, load=False, role=True)}
+VARIANTS.update({f"{k}_plus": dict(v, plus=True) for k, v in list(VARIANTS.items())})
 OFFICIAL = "pca_role_load"
 PCA_K = 6
 C_GRID = (0.01, 0.1, 1.0)
@@ -53,7 +57,13 @@ def load_data():
         names = [str(s) for s in parts[0]["names"]]
         X = np.concatenate([p["features"] for p in parts])
         D["features"] = np.hstack([D["features"], X]); D["names"] += names
+    football = [np.load(ROOT / "outputs" / "windows_football" / f"{m}.npz") for m in hs.MATCHES]
+    assert (np.concatenate([p["ids"] for p in football]) == D["ids"]).all()
+    fnames = [str(s) for s in football[0]["names"]]
+    fX = np.concatenate([p["features"] for p in football])
+    plus_col = lambda n: fX[:, fnames.index(n)] if n in fnames else hs.col(D, n)
     raw = {"load": np.column_stack([hs.col(D, f) for f in ts.LOAD]),
+           "plus": np.column_stack([plus_col(f) for f in ts.PLUS]),
            "rest": np.column_stack([hs.col(D, f) for f in ts.REST]),
            "role": np.column_stack([hs.col(D, f) for f in ts.ROLE])}
     return D, raw, hs.col(D, "tempo_10min"), (hs.kept_share(D) > 0.5).astype(float), \
@@ -74,7 +84,9 @@ def fit_design(rows, v):
     dict (without the 40 regressions) and the design matrix of those rows."""
     w = {"use_pca": int(v["pca"]), "use_load": int(v["load"]), "use_role": int(v["role"]),
          "names_load": np.array(ts.LOAD), "names_rest": np.array(ts.REST), "names_role": np.array(ts.ROLE)}
-    for b in ("load", "rest", "role"):
+    if v.get("plus"):
+        w["use_plus"], w["names_plus"] = 1, np.array(ts.PLUS)
+    for b in ("load", "rest", "role") + (("plus",) if v.get("plus") else ()):
         p, _ = _block_prep(RAW[b][rows])
         w[f"{b}_median"], w[f"{b}_mean"], w[f"{b}_scale"] = p["median"], p["mean"], p["scale"]
     if v["pca"]:
