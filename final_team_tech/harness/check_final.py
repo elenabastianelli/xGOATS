@@ -7,7 +7,7 @@ FINAL_PLAN Phase 6 + code review (10 Dec; Task 1 = two-step model since 12 Dec):
    with the same weights (Task 1 labels exactly, through two_step.py: probabilities, count, decoding; Task 2 within 1e-9).
 2. Nothing uses the future: at tricky cutoffs (restarts, start of a half, just after a possession change, an event
    becoming available exactly at the cutoff), every final variable (TT2 variables, pass in flight, carrier's role,
-   10-minute tempo) and every output must be identical when (a) all
+   10-minute tempo; v4: 5-minute tempo, momentum) and every output must be identical when (a) all
    data after the cutoff are scrambled and (b) the match is cut at the cutoff before prefix().
 3. Formats: Task 1 int (1000,) in {1, 2}; Task 2 finite (1000, 2) in [0, 1], rows sum to 1; Task 3 int (2,) in {0, 1, 2}.
 4. Repeatable: the same window twice -> identical outputs.  5. No memory between calls: A, B, A -> same A.
@@ -57,7 +57,8 @@ if ARGS.task1:
 W = dict(np.load(SUB / "final_weights.npz"))
 W1 = dict(np.load(SUB / "task1_two_step.npz"))
 print(f"Task 1 weights: {ARGS.task1 or 'submission/task1_two_step.npz'} "
-      f"(variant {W1.get('variant', '?')}, plus block: {bool(int(W1.get('use_plus', 0)))})")
+      f"(variant {W1.get('variant', '?')}, plus block: {bool(int(W1.get('use_plus', 0)))}, "
+      f"momentum block: {bool(int(W1.get('use_momentum', 0)))}); Task 2 variables: {len(W['task2_features'])}")
 
 
 def harness_predictions(D, rows):
@@ -66,7 +67,7 @@ def harness_predictions(D, rows):
     p0 = D["p0"][rows].astype(int)
     q = ts.probabilities(ts.design({b: tt.RAW[b][rows] for b in tt.RAW}, W1), W1)
     n = np.array([ts.n_changes(t, W1) for t in tt.TEMPO[rows]])
-    lab = ts.frame_labels(ts.decode(q, n), p0)
+    lab = ts.frame_labels(np.array([ts.decode_hybrid(a, b) for a, b in zip(q, n)]), p0)   # 14 Dec: hybrid
     s = np.where(p0 == 1, 1.0, -1.0)
     now = values["control_home_now"]
     start = D["control_at_cutoff"][rows]; start = np.where(np.isfinite(start), start, now)   # exact control (13 Dec)
@@ -76,6 +77,8 @@ def harness_predictions(D, rows):
     for f in hs.DYNAMICS:
         cols[f] = values[f]
     cols["effort_home"], cols["effort_away"] = values["effort_home"], values["effort_away"]   # load (10 Dec, load kept)
+    if "tempo_5min" in values:
+        cols["tempo_5min"] = values["tempo_5min"]                                            # v4
     x2 = np.column_stack([cols[n] for n in W["task2_features"]])
     x2 = np.where(np.isfinite(x2), x2, W["task2_median"])
     blocks = start[:, None] + ((x2 - W["task2_mean"]) / W["task2_scale"]) @ W["task2_coef"].T + W["task2_intercept"]
@@ -134,7 +137,8 @@ for match in ("J03WQQ", "J03WOH"):
                 p0 = int(f["p0"])
                 feats = {**f, **tf.lagged_features(f, variant), **tx.extra_features(variant, p0, f["time_since_switch"]),
                          **ts.carrier_role(variant, p0), "tempo_10min": ts.tempo(variant),
-                         **tff.pass_shares(variant, p0)}
+                         **tff.pass_shares(variant, p0), "tempo_5min": ts.tempo(variant, ts.TEMPO5_FRAMES),
+                         **ts.momentum(variant, p0)}
                 outs.append((feats, fm.predict(variant), cm.predict(variant), em.predict(variant)))
             ref = outs[0]
             for o in outs[1:]:

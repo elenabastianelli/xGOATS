@@ -9,10 +9,14 @@ Only the changes Codabench forces (marked [CODABENCH]):
   2. The ball is cleaned with past frames only (the server never gives future frames).
   3. Attacking direction from the players' positions at kickoff (the team used the goalkeeper's mean x over the
      whole half; the server gives no roster and no future).
-  4. effort40 is computed from positions as in team_tech2.py (the kit's own effort40 arrays skip dead-ball frames,
-     so they are not the quantity the team's model was trained on).
+  4. effort40 is computed from positions (the kit's own effort40 arrays skip dead-ball frames). 14 Dec: from
+     Savitzky-Golay smoothed derivatives (course, Week 2 "Tracking data"), see effort_at_cutoff(). Until 13 Dec it
+     was the second difference of the raw 25 Hz positions, as in team_tech2.py: mean |a| about 5 m/s2 against
+     0.3-0.7 m/s2 after smoothing, so it measured mostly tracking noise (correlation with the smoothed load -0.17 to -0.02;
+     team medians 207 against 28).
 """
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 
 FPS = 25
 DT = 1 / FPS
@@ -20,6 +24,8 @@ HALF_L, HALF_W = 52.5, 34.0
 EFFORT_FRAMES = 1000
 PLAYER_MAX_STEP = 12.5 * DT
 MIN_COVERAGE = 0.5
+SG_WINDOW = 15                # Savitzky-Golay window (frames, 0.6 s) and polynomial order, as in Elena's Ind. Tech 2
+SG_ORDER = 2
 BALL_MAX_STEP = 50.0 * DT
 BALL_DEAD_NEAR = 3
 BALL_SPIKE_MAX = 25
@@ -140,18 +146,32 @@ def support_area(own, opp, carrier):
     return float(np.log(sum(voronoi_cell_area(pts, int(j)) for j in near)))
 
 
+def sg_slope(z, w=SG_WINDOW):
+    # Savitzky-Golay first derivative: least-squares polynomial of order SG_ORDER on each full window of w frames,
+    # slope at the centre (= scipy.signal.savgol_filter(..., deriv=1) without the edge padding). NaN in a window -> NaN
+    if len(z) < w:
+        return np.empty((0,) + z.shape[1:])
+    t = (np.arange(w) - w // 2) * DT
+    weights = np.linalg.pinv(np.vander(t, SG_ORDER + 1, increasing=True))[1]
+    return sliding_window_view(z, w, axis=0) @ weights
+
+
 def effort_at_cutoff(xy, c):
-    # team_tech2.py effort40() evaluated only at frame c: sum of |a| dt over frames max(0, c-999)..c
-    lo = max(c - EFFORT_FRAMES - 1, 0)
-    seg = xy[lo:c + 1]
+    # 14 Dec: effort over the last 40 s from smoothed derivatives (course, Week 2), past frames only:
+    #   1. clean: a position reached by a step faster than 12.5 m/s is dropped (0.004 % of the steps);
+    #   2. velocity = SG slope of x and y; speed = |velocity|; acceleration = SG slope of the speed (smoothing twice,
+    #      as the lecture recommends for accelerations);
+    #   3. sum of |acceleration| dt over the last 1000 smoothed frames (they end SG_WINDOW - 1 frames before c,
+    #      because a centred window needs w // 2 frames after its centre, twice).
+    # Returns the sum per player and the share of the 1000 frames where it exists (coverage).
+    lo = max(c - EFFORT_FRAMES - 2 * (SG_WINDOW - 1), 0)
+    seg = np.array(xy[lo:c + 1], dtype=float)
     step = np.hypot(np.diff(seg[..., 0], axis=0), np.diff(seg[..., 1], axis=0))
-    step[np.nan_to_num(step, nan=np.inf) > PLAYER_MAX_STEP] = np.nan
-    speed = np.vstack([np.full((1, seg.shape[1]), np.nan), step / DT])
-    acc = np.vstack([np.full((1, seg.shape[1]), np.nan), np.diff(speed, axis=0) / DT])
-    contrib = np.abs(acc) * DT
-    if lo == 0:                                          # the team's speed/acc start empty at frame 0 of the half
-        contrib[:2] = np.nan
-    window = contrib[-min(EFFORT_FRAMES, c + 1):]
+    jump = np.vstack([np.zeros((1, seg.shape[1]), bool), np.nan_to_num(step) > PLAYER_MAX_STEP])
+    seg[jump] = np.nan
+    v = sg_slope(seg)
+    acc = sg_slope(np.hypot(v[..., 0], v[..., 1]))
+    window = np.abs(acc[-EFFORT_FRAMES:]) * DT
     valid = np.isfinite(window)
     return np.where(valid, window, 0.0).sum(axis=0), valid.sum(axis=0) / EFFORT_FRAMES
 

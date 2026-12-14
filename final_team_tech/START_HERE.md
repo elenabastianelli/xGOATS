@@ -67,6 +67,17 @@ and the players behind / ahead of the ball. Mean single-match F1 0.647 → 0.662
 0.611 → 0.626; switch error unchanged. Zips: `outputs/packages/pca_role_load_plus.zip` (Final Evaluation) and
 `outputs/packages/pca_role_load_plus_without_J03WPY.zip` (Model Testing). Details: `RESULTS_TWO_STEP.md`, section 7.
 
+**Final package, 14 Dec (v4, the model in `submission/`):** the `_plus` model above, with three changes:
+- the first change of possession goes where the model first finds losing the ball more likely than keeping it
+  (`two_step.decode_hybrid`);
+- the load comes from smoothed positions (see "Physical load" below);
+- two more variables in the "where" step: the **momentum** of the match, i.e. where the ball has been over the last
+  10 minutes, seen by the team on the ball now (`two_step.momentum`).
+
+Each match left out once, mean single-match F1: 0.661 without the momentum → **0.669** with it, better in 5 of 6
+matches; switch error 1.86 in both (`harness/phase17_v4.py`). After a long spell in the opponents' half, the team on
+the ball is a little less likely to keep it 20–40 s later: attacks often end with a shot, a cross or a lost ball.
+
 ### Task 2, pitch control (error in percentage points, lower = better)
 
 ![Task 2 results](figures/task2_results.png)
@@ -77,14 +88,19 @@ and the players behind / ahead of the ball. Mean single-match F1 0.647 → 0.662
 | Staff baseline (from the starting kit) | 5.14 | 9.98 | 12.39 | 13.18 |
 | TT2 model (Ridge, WITH load) | 3.96 | 8.32 | 10.14 | 11.72 |
 | FINAL model until 12 Dec (TT2 Ridge WITH load, smooth output) | 3.94 | 8.32 | 10.14 | 11.72 |
-| **FINAL model, 13 Dec** (same, starting from the kit's exact control) | **3.87** | **8.32** | 10.15 | 11.73 |
+| FINAL model, 13 Dec (same, starting from the kit's exact control) | 3.87 | 8.32 | 10.15 | 11.73 |
+| 14 Dec, v3 (same, load from smoothed positions) | 3.84 | 8.23 | 9.84 | 11.59 |
+| **FINAL model, 14 Dec, v4** (v3 + the tempo of the last 5 minutes) | **3.75** | **7.91** | **9.53** | **11.46** |
 | Check only: final model WITHOUT load | 3.92 | 8.24 | 9.87 | 11.53 |
 
 **In words:** the final model beats both baselines in every time band. It is the TT2 model with a smooth output
 (0–10 s: 3.96 → 3.94). On 13 Dec it starts from the kit's exact control at the cutoff instead of our grid version:
 0–10 s 3.94 → 3.87, better in 6 of 6 matches; the later bands do not change (±0.01; `harness/phase9_task2_control_level.py`,
 `RESULTS_TASK2.md`). Without load it would be a little better (0–40 s: 8.39 vs 8.53); we keep load because the
-course asks what effort buys (see "Physical load" below).
+course asks what effort buys (see "Physical load" below). 14 Dec: with the load from smoothed positions, load no longer
+costs anything (0–40 s 8.37, without load 8.38). The v4 model adds the **tempo of the last 5 minutes** (possession
+changes per minute of play), an idea from Flavio's branch: 0–40 s 8.37 → 8.16, better in 4 of 6 matches, 0–10 s
+better in 6 of 6 (`harness/phase17_v4.py`).
 
 ### Load first: load alone, then the other groups one at a time
 
@@ -207,7 +223,9 @@ The TT2 code as the team wrote it is in `reference_tt2/`. It's kept **only as a 
 after. It was written before the starting kit came out (it uses scikit-learn and pandas). Don't run it.
 
 **What is "load"?**
-Physical effort: how much the players accelerated and decelerated in the last 40 s (the official `effort40`).
+Physical effort: how much the players accelerated and decelerated in the last 40 s. Since 14 Dec it is computed
+from positions smoothed with Savitzky-Golay (course, Week 2), as `submission/tt2_features.py` explains; before,
+it was the `effort40` formula on raw positions, which measured mostly tracking noise.
 
 ## 6. Map of the folder (only if you're curious)
 
