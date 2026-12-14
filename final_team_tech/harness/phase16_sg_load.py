@@ -112,7 +112,7 @@ def task2(home_away):
     T = home.reshape(-1, 40, 25).mean(axis=2) - base[:, None]
 
     def design(train):
-        X, _ = fin.t2_design(D, train)
+        X, _ = fin.t2_design(D, train, tempo5=False)               # v3 design (no tempo_5min)
         return X if home_away is not None else X[:, 2:]          # the two load columns come first
     blocks = np.zeros_like(T)
     for test in hs.MATCHES:

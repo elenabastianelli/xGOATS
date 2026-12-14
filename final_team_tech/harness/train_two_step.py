@@ -10,7 +10,10 @@ Variants (part A; parts B and C are the same in all four):
   <variant>_plus     (13 Dec, Elena) the same 4, plus 4 football variables as they are, before the role: long and short
                      pass share of the team on the ball (t1_football_features.pass_shares) and the players behind /
                      ahead of the ball (d_behind_ball, p_ahead_ball, block E of t1_extra_features). RESULTS_TWO_STEP.md 7c.
-                     pca_role_load_plus = OFFICIAL since 14 Dec (the final package).
+                     pca_role_load_plus = OFFICIAL in the v3 package (14 Dec).
+  pca_role_load_plus_momentum  (v4, 14 Dec, Elena) pca_role_load_plus + the momentum of the match (two_step.momentum:
+                     where the ball has been over the last 10 minutes, seen by the team on the ball), after the role.
+                     OFFICIAL since v4 (harness/phase17_v4.py).
 Part B: N = round(k * tempo of the last 10 minutes); k = median regression through the origin on the training windows.
 Part C: exact decoding with N changes. Penalty C of the 40 logistic regressions: chosen inside the training matches
 (each one left out once, mean log-loss), grid 0.01 / 0.1 / 1, as in train_final.py. PCA_K = 6: the number chosen inside
@@ -43,7 +46,8 @@ VARIANTS = {"pca_role_load": dict(pca=True, load=True, role=True),
             "full_role_load": dict(pca=False, load=True, role=True),
             "full_role_noload": dict(pca=False, load=False, role=True)}
 VARIANTS.update({f"{k}_plus": dict(v, plus=True) for k, v in list(VARIANTS.items())})
-OFFICIAL = "pca_role_load_plus"         # 14 Dec (was pca_role_load)
+VARIANTS["pca_role_load_plus_momentum"] = dict(VARIANTS["pca_role_load_plus"], momentum=True)   # v4
+OFFICIAL = "pca_role_load_plus_momentum"   # v4, 14 Dec (v3: pca_role_load_plus; before: pca_role_load)
 PCA_K = 6
 C_GRID = (0.01, 0.1, 1.0)
 OUT = ROOT / "outputs" / "two_step"
@@ -66,7 +70,8 @@ def load_data():
     raw = {"load": np.column_stack([hs.col(D, f) for f in ts.LOAD]),
            "plus": np.column_stack([plus_col(f) for f in ts.PLUS]),
            "rest": np.column_stack([hs.col(D, f) for f in ts.REST]),
-           "role": np.column_stack([hs.col(D, f) for f in ts.ROLE])}
+           "role": np.column_stack([hs.col(D, f) for f in ts.ROLE]),
+           "momentum": np.column_stack([hs.col(D, f) for f in ts.MOMENTUM])}
     return D, raw, hs.col(D, "tempo_10min"), (hs.kept_share(D) > 0.5).astype(float), \
         np.sum(np.diff(D["task1_target"], axis=1) != 0, axis=1).astype(float)
 
@@ -87,7 +92,10 @@ def fit_design(rows, v):
          "names_load": np.array(ts.LOAD), "names_rest": np.array(ts.REST), "names_role": np.array(ts.ROLE)}
     if v.get("plus"):
         w["use_plus"], w["names_plus"] = 1, np.array(ts.PLUS)
-    for b in ("load", "rest", "role") + (("plus",) if v.get("plus") else ()):
+    if v.get("momentum"):
+        w["use_momentum"], w["names_momentum"] = 1, np.array(ts.MOMENTUM)
+    blocks = ("load", "rest", "role") + (("plus",) if v.get("plus") else ()) + (("momentum",) if v.get("momentum") else ())
+    for b in blocks:
         p, _ = _block_prep(RAW[b][rows])
         w[f"{b}_median"], w[f"{b}_mean"], w[f"{b}_scale"] = p["median"], p["mean"], p["scale"]
     if v["pca"]:

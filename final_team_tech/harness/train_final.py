@@ -14,6 +14,9 @@ comparison, but no longer used by forecast_model.py. control_model.py (Task 2) s
   Task 3  official baseline [0, 0] (no weights)
 14 Dec: the load (effort_P/D, effort_home/away) comes from Savitzky-Golay smoothed positions
 (submission/tt2_features.py): rebuild outputs/windows (harness/build_windows.py) before training.
+v4 (14 Dec, idea from Flavio's branch): Task 2 gets one more variable, tempo_5min (possession changes per minute of play
+over the last 5 minutes, two_step.tempo), the last column; it is read from outputs/windows_twostep
+(harness/build_two_step_features.py), so build that before training.
 Load stays in both models: the course asks what effort buys, so the submitted models keep it (10 Dec evening, team decision;
 Mila's 10 Dec proposal for Task 2 was S4 without load: 0-40 s MAE 8.39 vs 8.53 with load, see RESULTS_TASK2.md).
 Penalties: chosen by leaving each match out once (the 6 folds), then the model is refitted on all windows.
@@ -42,7 +45,19 @@ LAGS = ["pressure_change_3s", "ball_progress_3s", "control_change_3s"]
 T1_LOAD = ["effort_P", "effort_D"]                                     # load first (staff feedback)
 T1_VARS = T1_LOAD + [v for v in hs.T1_VARS if v not in T1_LOAD] + LAGS
 T2_LOAD = ["effort_home", "effort_away"]                               # load first, and kept in Task 2
-T2_NAMES = T2_LOAD + ["control_now", "home_on_ball"] + [f"home_on_ball_x_{f}" for f in hs.SIGNED] + hs.DYNAMICS
+T2_NAMES = T2_LOAD + ["control_now", "home_on_ball"] + [f"home_on_ball_x_{f}" for f in hs.SIGNED] + hs.DYNAMICS + \
+    ["tempo_5min"]                                                     # v4
+
+
+def load():
+    """hs.load() + tempo_5min from outputs/windows_twostep (v4)."""
+    D = hs.load()
+    parts = [np.load(ROOT / "outputs" / "windows_twostep" / f"{m}.npz") for m in hs.MATCHES]
+    assert (np.concatenate([p["ids"] for p in parts]) == D["ids"]).all()
+    names = [str(s) for s in parts[0]["names"]]
+    x = np.concatenate([p["features"] for p in parts])[:, names.index("tempo_5min")]
+    D["features"] = np.column_stack([D["features"], x]); D["names"] = list(D["names"]) + ["tempo_5min"]
+    return D
 
 
 def t2_base(D):
@@ -52,13 +67,16 @@ def t2_base(D):
     return np.where(np.isfinite(D["control_at_cutoff"]), D["control_at_cutoff"], c_now)
 
 
-def t2_design(D, train):
+def t2_design(D, train, tempo5=True):
+    # tempo5=False: the v3 design (without tempo_5min), for the comparisons in phase16_sg_load.py and phase17_v4.py
     s = np.where(D["p0"] == 1, 1.0, -1.0)
     cols = [hs.col(D, f) for f in T2_LOAD] + [t2_base(D) - 0.5, s]
     means = {}
     for f in hs.SIGNED:
         x = hs.col(D, f); means[f] = float(np.nanmean(x[train])); cols.append(s * (x - means[f]))
     cols += [hs.col(D, f) for f in hs.DYNAMICS]
+    if tempo5:
+        cols.append(hs.col(D, "tempo_5min"))
     return np.column_stack(cols), means
 
 
@@ -66,7 +84,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Fit the final models and save the Codabench weights.")
     ap.add_argument("--exclude", choices=hs.MATCHES, help="leave this match out of training (e.g. J03WPY)")
     args = ap.parse_args()
-    D = hs.load()
+    D = load()
     if args.exclude:                                   # keep only the windows of the other matches
         keep_rows = D["match"] != args.exclude
         D = {k: (v[keep_rows] if isinstance(v, np.ndarray) and len(v) == len(keep_rows) else v) for k, v in D.items()}

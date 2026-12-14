@@ -11,8 +11,10 @@ Checks: the kit's ingestion + scoring on the public match J03WMX (in-sample for 
 package runs) and, for the packages trained without J03WPY, on J03WPY: the score the Model Testing leaderboard should
 show (10 Dec: two leaderboard rows reproduced exactly this way).
 13 Dec: also the 4 "_plus" variants (4 football variables more in part A; t1_football_features.py is in every package).
+14 Dec: also pca_role_load_plus_momentum (v4: + the momentum of the match; with the v4 final_weights.npz, Task 2 has
+tempo_5min). The v4 zips with comment-free code are outputs/packages/submission_final_v4.zip / submission_test_v4.zip.
 Run from final_team_tech/ (Python 3.11 + the kit's requirements):  python harness/make_two_step_packages.py [variant ...]
-(no variant = all 8; e.g. "python harness/make_two_step_packages.py pca_role_load_plus" builds only that one, both zips)
+(no variant = all 9; e.g. "python harness/make_two_step_packages.py pca_role_load_plus" builds only that one, both zips)
 """
 import importlib.util
 import json
@@ -33,6 +35,7 @@ FILES = ["forecast_model.py", "control_model.py", "event_model.py", "tt2_feature
          "t1_football_features.py", "two_step.py", "final_weights.npz"]
 VARIANTS = ["pca_role_load", "pca_role_noload", "full_role_load", "full_role_noload"]
 VARIANTS += [f"{v}_plus" for v in VARIANTS]
+VARIANTS += ["pca_role_load_plus_momentum"]                                 # v4, 14 Dec
 OUT = ROOT / "outputs" / "packages"
 _s = importlib.util.spec_from_file_location("kit_scoring", KIT_DIR / "scoring_program" / "scoring.py")
 kit_scoring = importlib.util.module_from_spec(_s); _s.loader.exec_module(kit_scoring)

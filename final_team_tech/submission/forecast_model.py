@@ -9,7 +9,8 @@ sequence with the other N - 1 changes that is right on the most seconds on avera
 nothing is kept between calls. Weights: task1_two_step.npz (harness/train_two_step.py); the variant (PCA or not, load
 or not, role or not, the 4 "plus" variables or not) is written in that file. Plus variants (13 Dec): long and short
 pass share of the team on the ball (t1_football_features.pass_shares) and the players behind / ahead of the ball
-(t1_extra_features, block E), as 4 more columns of part A."""
+(t1_extra_features, block E), as 4 more columns of part A. v4 (14 Dec): the momentum of the match (two_step.momentum:
+where the ball has been over the last 10 minutes, seen by the team on the ball) as 2 more columns, after the role."""
 from pathlib import Path
 import numpy as np
 from tt2_features import cutoff_features, lagged_features
@@ -31,6 +32,8 @@ class ForecastModel:
                   **ts.carrier_role(tracking, p0)}
         if "plus" in self.names:
             values.update(pass_shares(tracking, p0))
+        if "momentum" in self.names:
+            values.update(ts.momentum(tracking, p0))
         raw = {b: np.array([[values[n] for n in names]], dtype=float) for b, names in self.names.items()}
         q = ts.probabilities(ts.design(raw, self.w), self.w)
         keep = ts.decode_hybrid(q[0], ts.n_changes(ts.tempo(tracking), self.w))

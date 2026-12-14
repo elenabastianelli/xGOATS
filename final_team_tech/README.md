@@ -49,9 +49,10 @@ python harness/build_windows.py              # window table (about 1 min)
 python harness/harness.py                    # baselines + starting model, official scoring
 
 # final models (all 6 matches) and their acceptance tests
-python harness/train_final.py                # -> submission/final_weights.npz (Task 2; its Task 1 part is the 10 Dec model, unused)
 python harness/build_t1_extra.py             # pass in flight for every window
-python harness/build_two_step_features.py    # tempo of the last 10 min + carrier role for every window
+python harness/build_two_step_features.py    # tempo of the last 10 and 5 min, carrier role, momentum for every window
+python harness/train_final.py                # -> submission/final_weights.npz (Task 2; its Task 1 part is the 10 Dec model, unused)
+python harness/phase17_v4.py                 # v4 against v3, both tasks, each match left out once
 python harness/train_two_step.py --evaluate  # the 4 Task 1 variants, each match left out once
 python harness/train_two_step.py             # -> submission/task1_two_step.npz (official) + outputs/two_step/
 python harness/train_two_step.py --exclude J03WPY   # -> outputs/two_step/*_without_J03WPY.npz (test leaderboard)
