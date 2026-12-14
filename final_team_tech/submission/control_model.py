@@ -3,7 +3,8 @@
 from the kit's EXACT control at the cutoff (tracking["control"], the same Voronoi as the target) instead of our 1-m grid
 Voronoi at 5 Hz (harness/phase9_task2_control_level.py: 0-10 s 3.94 -> 3.87, better in 6 of 6 matches). The 40
 forecasts (1-s averages) are placed at the middle of each second and joined by straight lines from the exact control at
-the cutoff (smooth output), clipped to [0, 1]; Away = 1 - Home. Weights: final_weights.npz (harness/train_final.py)."""
+the cutoff (smooth output), clipped to [0, 1]; Away = 1 - Home. 14 Dec: the load is the Savitzky-Golay effort (tt2_features.effort_at_cutoff);
+each match left out, 0-40 s MAE 8.52 -> 8.37 (better in 5 of 6). Weights: final_weights.npz (harness/train_final.py)."""
 from pathlib import Path
 import numpy as np
 from tt2_features import cutoff_features, interpolate_blocks, ridge_predict, task2_row

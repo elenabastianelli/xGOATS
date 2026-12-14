@@ -2,7 +2,7 @@
 [TWO-STEP, 12 Dec] Task 1 two-step model (submission/two_step.py): fair check of the 4 variants and final weights.
 
 Variants (part A; parts B and C are the same in all four):
-  pca_role_load      OFFICIAL. Load first (effort_P, effort_D), then the first 6 principal components of the other
+  pca_role_load      OFFICIAL until 13 Dec. Load first (effort_P, effort_D), then the first 6 principal components of the other
                      24 variables, then the ball carrier's role (depth, goalkeeper yes/no, width)
   pca_role_noload    the same without load
   full_role_load     load first, the 24 other variables as they are, the carrier's role
@@ -10,6 +10,7 @@ Variants (part A; parts B and C are the same in all four):
   <variant>_plus     (13 Dec, Elena) the same 4, plus 4 football variables as they are, before the role: long and short
                      pass share of the team on the ball (t1_football_features.pass_shares) and the players behind /
                      ahead of the ball (d_behind_ball, p_ahead_ball, block E of t1_extra_features). RESULTS_TWO_STEP.md 7c.
+                     pca_role_load_plus = OFFICIAL since 14 Dec (the final package).
 Part B: N = round(k * tempo of the last 10 minutes); k = median regression through the origin on the training windows.
 Part C: exact decoding with N changes. Penalty C of the 40 logistic regressions: chosen inside the training matches
 (each one left out once, mean log-loss), grid 0.01 / 0.1 / 1, as in train_final.py. PCA_K = 6: the number chosen inside
@@ -42,7 +43,7 @@ VARIANTS = {"pca_role_load": dict(pca=True, load=True, role=True),
             "full_role_load": dict(pca=False, load=True, role=True),
             "full_role_noload": dict(pca=False, load=False, role=True)}
 VARIANTS.update({f"{k}_plus": dict(v, plus=True) for k, v in list(VARIANTS.items())})
-OFFICIAL = "pca_role_load"
+OFFICIAL = "pca_role_load_plus"         # 14 Dec (was pca_role_load)
 PCA_K = 6
 C_GRID = (0.01, 0.1, 1.0)
 OUT = ROOT / "outputs" / "two_step"

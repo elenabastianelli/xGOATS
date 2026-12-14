@@ -66,7 +66,7 @@ def harness_predictions(D, rows):
     p0 = D["p0"][rows].astype(int)
     q = ts.probabilities(ts.design({b: tt.RAW[b][rows] for b in tt.RAW}, W1), W1)
     n = np.array([ts.n_changes(t, W1) for t in tt.TEMPO[rows]])
-    lab = ts.frame_labels(ts.decode(q, n), p0)
+    lab = ts.frame_labels(np.array([ts.decode_hybrid(a, b) for a, b in zip(q, n)]), p0)   # 14 Dec: hybrid
     s = np.where(p0 == 1, 1.0, -1.0)
     now = values["control_home_now"]
     start = D["control_at_cutoff"][rows]; start = np.where(np.isfinite(start), start, now)   # exact control (13 Dec)

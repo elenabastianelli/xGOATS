@@ -12,6 +12,8 @@ comparison, but no longer used by forecast_model.py. control_model.py (Task 2) s
           variables (TT2 step S5 = the full TT2 model), home view, signed variables centred on the training windows;
           output interpolated (in control_model.py). 13 Dec: base = the kit's exact control at the cutoff
   Task 3  official baseline [0, 0] (no weights)
+14 Dec: the load (effort_P/D, effort_home/away) comes from Savitzky-Golay smoothed positions
+(submission/tt2_features.py): rebuild outputs/windows (harness/build_windows.py) before training.
 Load stays in both models: the course asks what effort buys, so the submitted models keep it (10 Dec evening, team decision;
 Mila's 10 Dec proposal for Task 2 was S4 without load: 0-40 s MAE 8.39 vs 8.53 with load, see RESULTS_TASK2.md).
 Penalties: chosen by leaving each match out once (the 6 folds), then the model is refitted on all windows.

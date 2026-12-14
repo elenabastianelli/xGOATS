@@ -207,7 +207,9 @@ The TT2 code as the team wrote it is in `reference_tt2/`. It's kept **only as a 
 after. It was written before the starting kit came out (it uses scikit-learn and pandas). Don't run it.
 
 **What is "load"?**
-Physical effort: how much the players accelerated and decelerated in the last 40 s (the official `effort40`).
+Physical effort: how much the players accelerated and decelerated in the last 40 s. Since 14 Dec it is computed
+from positions smoothed with Savitzky-Golay (course, Week 2), as `submission/tt2_features.py` explains; before,
+it was the `effort40` formula on raw positions, which measured mostly tracking noise.
 
 ## 6. Map of the folder (only if you're curious)
 

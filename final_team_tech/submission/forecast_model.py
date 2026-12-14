@@ -1,9 +1,11 @@
-"""Task 1 (final, 12 Dec): two-step model (two_step.py). Part A, "where": 40 logistic regressions, one per second,
-give the probability that the team on the ball at the cutoff keeps each second. Variables: load first (effort40 of the
-team on the ball and of the defending team), then the first 6 principal components of the other 24 variables (game
+"""Task 1 (final, 12 Dec; 14 Dec: hybrid decoding, "_plus" variables, smoothed load): two-step model (two_step.py).
+Part A, "where": 40 logistic regressions, one per second, give the probability that the team on the ball at the
+cutoff keeps each second. Variables: load first (effort over the last 40 s of the team on the ball and of the
+defending team, from Savitzky-Golay smoothed positions since 14 Dec), then the first 6 principal components of the other 24 variables (game
 state, zone, pressing, support, ball movement, change over the last 3 s, pass in flight), then the ball carrier's role.
-Part B, "how many": N = round(k x possession changes per minute of play over the last 10 minutes). Part C: the keep/lose
-sequence with exactly N changes that is right on the most seconds on average. All from the history up to the cutoff;
+Part B, "how many": N = round(k x possession changes per minute of play over the last 10 minutes). Part C (14 Dec,
+two_step.decode_hybrid): the first change where the probability of keeping first drops below 0.5, then the keep/lose
+sequence with the other N - 1 changes that is right on the most seconds on average. All from the history up to the cutoff;
 nothing is kept between calls. Weights: task1_two_step.npz (harness/train_two_step.py); the variant (PCA or not, load
 or not, role or not, the 4 "plus" variables or not) is written in that file. Plus variants (13 Dec): long and short
 pass share of the team on the ball (t1_football_features.pass_shares) and the players behind / ahead of the ball
@@ -31,5 +33,5 @@ class ForecastModel:
             values.update(pass_shares(tracking, p0))
         raw = {b: np.array([[values[n] for n in names]], dtype=float) for b, names in self.names.items()}
         q = ts.probabilities(ts.design(raw, self.w), self.w)
-        keep = ts.decode(q, [ts.n_changes(ts.tempo(tracking), self.w)])
-        return ts.frame_labels(keep, [p0])[0]
+        keep = ts.decode_hybrid(q[0], ts.n_changes(ts.tempo(tracking), self.w))
+        return ts.frame_labels(keep[None], [p0])[0]

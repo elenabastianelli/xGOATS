@@ -8,6 +8,8 @@ so the same code computes the variables and the forecast in both places. NumPy o
                      history; k is fitted on the training windows (median regression through the origin).
   Part C, decoding:  of all 40-second keep/lose sequences with exactly N changes, the one with the most seconds right
                      on average according to q (exact search, dynamic programming). Each second -> 25 frames.
+                     14 Dec, final package: decode_hybrid(), the first change where q first drops below 0.5, the
+                     other N - 1 by the same exact search after it.
 
 Variables of part A, in this order: physical load first (LOAD), then the 24 other variables (REST) or their first
 principal components (PCA variants), then (the "_plus" variants, 13 Dec) the 4 football variables PLUS as they are, then
@@ -163,6 +165,30 @@ def decode(Q, n):
         k = np.where(ch, k - 1, k)
         lab = np.where(ch, 1 - lab, lab)
     return keep
+
+
+def decode_hybrid(q, n):
+    """(14 Dec, the decoding of the final package) q: (40,) probabilities of keeping; n: number of changes. Returns
+    (40,) booleans. The first change goes at the first second where q drops below 0.5 (the model finds losing the
+    ball more likely than keeping it); the other n - 1 changes are placed after it by decode(), with that second
+    fixed to 'lose'. With n = 0, or no second below 0.5, it is decode(). Why: decode() puts the changes where q is
+    lowest, which is usually late in the window, so it announced the first change too late. Each match left out once
+    (harness/phase16_sg_load.py): mean single-match F1 0.662 -> 0.666 with the 13 Dec weights, better in 5 of 6."""
+    q = np.asarray(q, float).ravel()
+    n = int(n)
+    keep = decode(q[None], [n])[0]
+    below = np.flatnonzero(q < 0.5)
+    if n == 0 or len(below) == 0:
+        return keep
+    first = int(below[0])
+    out = np.ones(len(q), bool)
+    out[first:] = False
+    rest = min(n - 1, len(q) - 1 - first)
+    if rest > 0:
+        tail = 1 - q[first:]            # after the first change the team on the ball is the other one
+        tail[0] = 1e6                   # the first second after the change stays 'lose'
+        out[first:] = ~decode(tail[None], [rest])[0]
+    return out
 
 
 def frame_labels(keep, p0):
