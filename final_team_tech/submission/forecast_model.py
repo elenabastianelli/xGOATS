@@ -85,11 +85,7 @@ class ForecastModel:
         _t = [v for v in _t if np.isfinite(v)]
         n = ts.n_changes(float(np.mean(_t)) if _t else float("nan"), self.w)
         n = int(np.clip(np.rint(COUNT_SCALE * n), 0, 39))
-        # [COUNT-CONSISTENT HYBRID, 18 Dec, Mila] the hybrid (first change where q < 0.55, as in two_step.py) only if all
-        # n changes fit after its first change; otherwise the exact decoder, so the forecast has exactly n changes
-        below = np.flatnonzero(np.asarray(q) < 0.55)
-        first = int(below[0]) if len(below) else 39
-        keep = ts.decode_hybrid(q, n) if (n == 0 or n - 1 <= 39 - first) else ts.decode(np.asarray(q)[None], [n])[0]
+        keep = ts.decode_hybrid(q, n)
         return ts.frame_labels(keep[None], [p0])[0]
 
     def _twopart(self, z):
