@@ -1,12 +1,8 @@
-"""Y5 - Task 1 forecast (Eval day 2, Codabench hidden match: macro-F1 0.5816, switch MAE 1.7829).
+"""P1: Mila base with stronger regularisation C=0.003.
 
-Base: the team's pca_role_noload_plus model, the 0.5600 upload (13 Dec: PCA(6) of the rest clues + pass shares + role clues, no load, no momentum)
-with the team's two-step code and decode_hybrid. Changes in this version:
-  1. logistic regularisation C = 0.001 (weights in task1_two_step.npz, all 6 matches);
-  2. the 40 keep probabilities are smoothed with a 5-second moving average;
-  3. change count n = round(1.30 x tempo_k x tempo), with the tempo taken over the last 5 minutes (not 10).
-No share blend (BLEND_MAX = 0); the optional parts (4 extra clues, two-part model) are switched OFF and their files are
-loaded but not used. See README.md for the scores of each step and train_y5.py to rebuild the weights."""
+Built on Mila's pca_role_noload_plus base (13 Dec, no load, no momentum), weights task1_two_step.npz trained on all 6 matches.
+Optional parts: share blend (BLEND_MAX, POWER), change count scale (COUNT_SCALE), 4 extra clues (task1_extra4.npz), two-part model
+(task1_twopart.npz); decoding with Elena's hybrid decoder."""
 from pathlib import Path
 import numpy as np
 from tt2_features import cutoff_features, lagged_features
@@ -17,7 +13,7 @@ from newfeat import features as nf_features
 
 BLEND_MAX = 0.0
 POWER = 0.0
-COUNT_SCALE = 1.3
+COUNT_SCALE = 1.0
 USE_EXTRA4 = False
 USE_TWOPART = False
 FPS = 25
@@ -84,8 +80,10 @@ class ForecastModel:
             if np.isfinite(s):
                 a = BLEND_MAX * (np.arange(40) / 39.0) ** POWER
                 q = (1 - a) * q + a * s
-        q = np.convolve(np.pad(q, 2, mode="edge"), np.ones(5) / 5.0, mode="valid")
-        n = ts.n_changes(ts.tempo(tracking, ts.TEMPO5_FRAMES), self.w)
+        q = np.convolve(np.pad(q, 1, mode="edge"), np.ones(3) / 3.0, mode="valid")
+        _t = [ts.tempo(tracking, m * 60 * FPS) for m in [5, 10]]
+        _t = [v for v in _t if np.isfinite(v)]
+        n = ts.n_changes(float(np.mean(_t)) if _t else float("nan"), self.w)
         n = int(np.clip(np.rint(COUNT_SCALE * n), 0, 39))
         keep = ts.decode_hybrid(q, n)
         return ts.frame_labels(keep[None], [p0])[0]
