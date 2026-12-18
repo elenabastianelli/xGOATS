@@ -1,6 +1,21 @@
 # xGOATs Final Team Tech: working folder
 
-**Final models (in `submission/`; load first and kept in both models; Task 1 = two-step model since 12 Dec):**
+**Final models, 18 Dec (v5, the version in `submission/`):** Flavio's Day 3 upload (`flavio_submission/T1_G4__T2combo_day3`,
+Codabench Final Evaluation Day 3: Task 1 F1 0.6291, switch MAE 1.71; Task 2 4.38 / 9.35 / 10.65 / 10.76) with Mila's
+count-consistent decoder (`mila_submission/T55fix_T2reach`). Only `forecast_model.py` differs from Flavio's Day 3 files.
+
+| Task | Final model (v5) |
+|---|---|
+| 1. Possession | Two-step model on Mila's `pca_role_noload_plus` base (no load, no momentum), C = 0.001, 3-s smoothing. Training windows weighted towards high-tempo moments: tempo² × (1 + 0.3 × changes) for the 40 regressions, tempo² × (1 + 1.0 × changes) for the PCA. Count of changes = Poisson k × tempo of the last 5 and 10 minutes. Decoding: first change where P(keep) < 0.55, the other N − 1 after it; if they do not fit, the exact decoder (Mila's fix), so every window gets exactly N changes |
+| 2. Pitch control | v4 Ridge + 12 clues of `t2_extra.py` (control projected 1–4 s ahead, control against its recent history, recent trend); model without effort for 0–10 s, with effort for 10–40 s; weights tempo⁴; predicted change shrunk and pulled slightly towards 50/50 from 10 s on |
+| 3. Shots and fouls | Official baseline [0, 0] |
+
+Weights of v5: `python flavio_submission/T1_G4__T2combo_day3/train_t1.py` and `train_t2.py` (they write into that
+folder; copy `task1_two_step.npz` and `final_weights.npz` into `submission/`). **Warning:** `harness/train_final.py`,
+`harness/train_two_step.py` and `harness/check_final.py` below still build and check the v4 model: running the first
+two overwrites the v5 weights in `submission/`.
+
+**v4 models (14 Dec; load first and kept in both models; Task 1 = two-step model since 12 Dec), kept for history:**
 
 | Task | Final model |
 |---|---|
