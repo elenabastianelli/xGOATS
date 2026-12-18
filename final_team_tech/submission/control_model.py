@@ -10,6 +10,7 @@ from Flavio's branch): one more variable, tempo_5min = possession changes per mi
 Weights: final_weights.npz (harness/train_final.py)."""
 from pathlib import Path
 import numpy as np
+from t2_extra import extra_clues
 from tt2_features import cutoff_features, interpolate_blocks, ridge_predict, task2_row
 from two_step import TEMPO5_FRAMES, tempo
 
@@ -31,6 +32,13 @@ class ControlModel:
         # base = exact control at the cutoff (13 Dec); effort_home/away included
         row = task2_row(f, self.centre, base=start)
         row["tempo_5min"] = tempo(tracking, TEMPO5_FRAMES)                   # v4
-        blocks = start + ridge_predict(self.w, "task2", row)
+        row.update(extra_clues(tracking))                                    # 18 Dec
+        _p0 = ridge_predict(self.w, "task2", row)                           # no effort: first 10 s
+        _p1 = ridge_predict(self.w, "task2b", row)                          # with effort: 10-40 s
+        blocks = start + np.concatenate([_p0[:10], _p1[10:]])
         home = np.clip(interpolate_blocks(blocks, start), 0, 1)
+        _f = np.arange(len(home))
+        home = start + (home - start) * np.interp(_f, [0, 250, 500, 750, 999], [0.9, 0.6, 0.75, 0.8, 0.8])
+        _a = np.interp(_f, [0, 250, 999], [0.0, 0.0, 0.3])
+        home = np.clip((1 - _a) * home + _a * 0.5, 0, 1)
         return np.column_stack([home, 1 - home])
