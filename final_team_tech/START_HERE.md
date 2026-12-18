@@ -1,5 +1,10 @@
 # xGOATs final Team Tech: start here
 
+> **18 Dec: `submission/` now holds v5**, the final package: Flavio's Final Evaluation Day 3 model
+> (`flavio_submission/T1_G4__T2combo_day3`, Codabench Day 3: Task 1 0.6291 / 1.71) with Mila's count-consistent decoder.
+> What v5 is and how to rebuild it: the top of `README.md` and its "How to run" section. The rest of this page
+> describes the 10–14 Dec models (v4 and before).
+
 **You don't need to open any Python file.** This page explains what we did, the results, and how to run the final
 models with **one command**.
 
