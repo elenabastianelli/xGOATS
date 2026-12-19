@@ -4,6 +4,9 @@
 > (`flavio_submission/T1_G4__T2combo_day3`, Codabench Day 3: Task 1 0.6291 / 1.71, our best score).
 > What it is and how to rebuild it: the top of `README.md` and its "How to run" section. The rest of this page
 > describes the 10–14 Dec models (v4 and before).
+>
+> **18–19 Dec: what we tried on top of Day 3 and did not work** (14 Task 1 variants, all lower on Codabench):
+> `RESULTS_DAY3_TESTS.md`.
 
 **You don't need to open any Python file.** This page explains what we did, the results, and how to run the final
 models with **one command**.
