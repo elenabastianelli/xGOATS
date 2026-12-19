@@ -1,7 +1,8 @@
 # xGOATs final Team Tech: start here
 
-> **18 Dec: `submission/` now holds the final package: Flavio's Final Evaluation Day 3 model**, file for file
-> (`flavio_submission/T1_G4__T2combo_day3`, Codabench Day 3: Task 1 0.6291 / 1.71, our best score).
+> **19 Dec: `submission/` now holds the final package: Flavio's last Final Evaluation Day 3 upload**, file for file
+> (`../flavio_submission/`, Codabench Day 3: Task 1 0.6311 / 1.71, Task 2 4.04 / 8.56 / 9.87 / 9.96, first row of the
+> Day 3 board). It replaces his first Day 3 upload (0.6291, `flavio_submission/T1_G4__T2combo_day3`).
 > What it is and how to rebuild it: the top of `README.md` and its "How to run" section. The rest of this page
 > describes the 10–14 Dec models (v4 and before).
 >

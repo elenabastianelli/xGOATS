@@ -218,7 +218,7 @@ def decode_hybrid(q, n):
     q = np.asarray(q, float).ravel()
     n = int(n)
     keep = decode(q[None], [n])[0]
-    below = np.flatnonzero(q < 0.55)
+    below = np.flatnonzero(q < np.where(np.arange(len(q)) < 10, 0.58, np.where(np.arange(len(q)) < 25, 0.56, 0.55)))   # 19 Dec: threshold by second
     if n == 0 or len(below) == 0:
         return keep
     first = int(below[0])
