@@ -1,22 +1,27 @@
 # xGOATs Final Team Tech: working folder
 
-**Final models, 18 Dec (the version in `submission/`):** Flavio's Day 3 upload, file for file
-(`flavio_submission/T1_G4__T2combo_day3`, Codabench Final Evaluation Day 3: Task 1 F1 0.6291, switch MAE 1.71;
-Task 2 4.38 / 9.35 / 10.65 / 10.76), our best score. v5 (the same files plus Mila's count-consistent decoder in
-`forecast_model.py`, `mila_submission/T55fix_T2reach`) scored slightly lower on Day 3, so `submission/` went back to
-Day 3 the same evening. The weights are the same in both, so the `*_v5_*` scripts below rebuild them.
+**Final models, 19 Dec (the version in `submission/`):** Flavio's last Day 3 upload (19 Dec, 04:16 Italian time,
+Codabench ID 1132240), file for file (`../flavio_submission/`, with its README and `WHAT_WORKED.md`). Codabench
+Final Evaluation Day 3: **Task 1 F1 0.6311, switch MAE 1.71; Task 2 4.04 / 8.56 / 9.87 / 9.96**, first row of the
+Day 3 board when the phase closed (19 Dec 05:00 UTC). Compared with the first Day 3 upload (0.6291; Task 2
+4.38 / 9.35 / 10.65 / 10.76, folder `flavio_submission/T1_G4__T2combo_day3`): same Task 1 weights, only the
+first-change threshold now depends on the second; Task 2 has a new player-movement model, a third Ridge model for
+30–40 s and new settings per band. The Task 1 thresholds and the Task 2 band settings were chosen by comparing uploads
+on the hidden match, so a new match may score lower. v5 (Day 3 plus Mila's count-consistent decoder) scored lower.
 
 **18–19 Dec: 14 more Task 1 variants tested on top of Day 3; none beat it on Codabench.** What was tried, the scores and
 the lessons: `RESULTS_DAY3_TESTS.md` (read it before trying new Task 1 ideas); scripts in `harness/day3_tests/`.
 
-| Task | Final model (Flavio's Day 3) |
+| Task | Final model (Flavio's Day 3, final upload of 19 Dec) |
 |---|---|
-| 1. Possession | Two-step model on Mila's `pca_role_noload_plus` base (no load, no momentum), C = 0.001, 3-s smoothing. Training windows weighted towards high-tempo moments: tempo² × (1 + 0.3 × changes) for the 40 regressions, tempo² × (1 + 1.0 × changes) for the PCA. Count of changes = Poisson k × tempo of the last 5 and 10 minutes. Decoding (hybrid): first change where P(keep) < 0.55, the other N − 1 after it (when they do not all fit, the window gets fewer than N; forcing exactly N, as in v5, scored lower) |
-| 2. Pitch control | v4 Ridge + 12 clues of `t2_extra.py` (control projected 1–4 s ahead, control against its recent history, recent trend); model without effort for 0–10 s, with effort for 10–40 s; weights tempo⁴; predicted change shrunk and pulled slightly towards 50/50 from 10 s on |
+| 1. Possession | Two-step model on Mila's `pca_role_noload_plus` base (no load, no momentum), C = 0.001, 3-s smoothing. Training windows weighted towards high-tempo moments: tempo² × (1 + 0.3 × changes) for the 40 regressions, tempo² × (1 + 1.0 × changes) for the PCA. Count of changes = Poisson k × tempo of the last 5 and 10 minutes. Decoding (hybrid): first change at the first second where P(keep) drops below a threshold that depends on the second (0.58 for 0–9 s, 0.56 for 10–24 s, 0.55 for 25–39 s; 0.55 everywhere until the first Day 3 upload), the other N − 1 after it (when they do not all fit, the window gets fewer than N; forcing exactly N, as in v5, scored lower) |
+| 2. Pitch control | v4 Ridge + clues of `t2_extra.py`: control projected ahead with constant speed (0.5–4 s), control against its recent history and recent trend, and **13 clues from a learned player-movement model** (`motion2_coef.npz`: each player's position 1–30 s ahead from his speed over 0.2 s and 1 s, change of speed, ball position and movement, team and opponent movement, place in the team shape over the last 30 s; the clue is the control share of the projected positions). Three Ridge models: 0–10 s without effort, 10–30 s with effort, 30–40 s the first Day 3 model. The movement forecast is also mixed into the output (50 % for 0–10 s, 40 % for 10–20 s, 10 % for 20–30 s); the predicted change is shrunk less than before; from 10 s on it is pulled towards the match's own average control so far (up to 40 % at 40 s), not towards 50/50 |
 | 3. Shots and fouls | Official baseline [0, 0] |
 
-Weights: `harness/train_v5_task1.py` and `harness/train_v5_task2.py` (Flavio's `train_t1.py` / `train_t2.py`,
-writing into `submission/`); checks: `harness/check_v5.py`. See "How to run". **Warning:** `harness/train_final.py`,
+Weights: `harness/train_v5_task1.py` (Flavio's `train_t1.py`, writing into `submission/`) rebuilds the Task 1
+weights. **There is no training script yet for the Task 2 weights of 19 Dec** (`final_weights.npz` entries task2,
+task2b, task2c and `motion2_coef.npz`): `harness/train_v5_task2.py` rebuilds the first Day 3 Task 2 model and stops
+instead of overwriting `submission/` (use `--out`). Checks: `harness/check_v5.py`. See "How to run". **Warning:** `harness/train_final.py`,
 `harness/train_two_step.py` and `harness/check_final.py` still build and check the v4 model: running the first two
 overwrites the v5 weights in `submission/` (undo with `git checkout submission/`).
 
@@ -44,10 +49,10 @@ Upload file: build it with the starter kit's own `package` command (see below); 
 | `RESULTS_PHASE1.md` | Phase 1 results |
 | `RESULTS_TASK1.md`, `harness/phase2_task1.py` | Phase 2 (Task 1) results and script |
 | `RESULTS_TASK2.md`, `harness/phase3_*.py`, `harness/phase4_*.py` | Task 2 results, load analysis |
-| `submission/` | The Codabench files with the **final models (Flavio's Day 3)** (`task1_two_step.npz` for Task 1, `final_weights.npz` for Task 2); the 8 Dec version is in `reference_tt2/` |
-| `harness/train_v5_task1.py`, `harness/train_v5_task2.py`, `harness/check_v5.py` | 18 Dec: Flavio's Day 3 training scripts writing into `submission/` (same weights for Day 3 and v5), and checks 2–5 of `check_final.py` on the models in `submission/` |
+| `submission/` | The Codabench files with the **final models (Flavio's last Day 3 upload, 19 Dec)** (`task1_two_step.npz` for Task 1, `final_weights.npz` + `motion2_coef.npz` for Task 2); 15 files, byte-identical to `../flavio_submission/`; the 8 Dec version is in `reference_tt2/` |
+| `harness/train_v5_task1.py`, `harness/train_v5_task2.py`, `harness/check_v5.py` | 18 Dec: Flavio's Day 3 training scripts (Task 1 still rebuilds `submission/`; Task 2 rebuilds the first Day 3 model only, so it writes only with `--out`), and checks 2–5 of `check_final.py` on the models in `submission/` |
 | `RESULTS_DAY3_TESTS.md`, `harness/day3_tests/` | 18–19 Dec: Task 1 variants tested on top of Day 3 (weights, fewer variables, speeds, group PCAs, pass direction, team identity), none better; scores, lessons and scripts |
-| `flavio_submission/`, `mila_submission/` | The Final Evaluation uploads of 17–18 Dec, each folder exactly as uploaded, with its README and training script |
+| `flavio_submission/`, `mila_submission/` | The Final Evaluation uploads of 17–18 Dec, each folder exactly as uploaded, with its README and training script. Flavio's last Day 3 upload (19 Dec) is in `../flavio_submission/` at the top of the repo |
 | `RESULTS_TWO_STEP.md`, `harness/build_two_step_features.py`, `harness/train_two_step.py`, `harness/make_two_step_packages.py` | Final Task 1 model (12 Dec): tempo + role variables, the 4 variants checked fairly, final weights, one zip per variant (`outputs/packages/`, local kit runs) |
 | `harness/train_final.py`, `harness/check_final.py` | Final models fitted on all 6 matches (`--exclude J03WPY`: on 5, for a fair Codabench test leaderboard); acceptance tests of the final submission |
 | `harness/load_first.py` | The final models with the variable groups added one at a time, load first, plus the final models without load |
@@ -71,12 +76,12 @@ python converter/check_against_public.py     # compare with the official J03WMX
 python harness/build_windows.py              # window table (about 1 min)
 python harness/harness.py                    # baselines + starting model, official scoring
 
-# final package (18 Dec, Flavio's Day 3, the version in submission/): weights from the 6 matches, checks
+# final package (19 Dec, Flavio's last Day 3 upload, the version in submission/): Task 1 weights from the 6 matches, checks
 python harness/build_t1_extra.py             # pass in flight for every window
 python harness/build_two_step_features.py    # tempo of the last 10 and 5 min, carrier role, momentum for every window
 python harness/build_football_features.py    # pass shares, players behind the ball (the '_plus' variables)
 python harness/train_v5_task1.py             # -> submission/task1_two_step.npz (--out DIR to write elsewhere)
-python harness/train_v5_task2.py             # -> submission/final_weights.npz (task2 and task2b entries; the rest kept)
+python harness/train_v5_task2.py --out DIR   # first Day 3 Task 2 model only (no training script yet for the 19 Dec Task 2)
 python harness/check_v5.py                   # future scrambled, match cut, formats, repeatable, no memory
 
 # v4 (14 Dec, history). train_final.py and train_two_step.py write into submission/ and REPLACE the v5 weights

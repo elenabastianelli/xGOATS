@@ -1,8 +1,11 @@
 # Tests on top of the Day 3 model (18–19 Dec): what we tried and what did not work
 
-**Short version:** nothing beat Flavio's Day 3 model (`submission/`, Codabench Final Evaluation Day 3: Task 1 F1
-0.6291, switch MAE 1.71). Every change we uploaded scored lower on the hidden match. `submission/` stays Day 3, and
-Day 3 was uploaded again last so that it is the row on the leaderboard.
+**Short version:** nothing here beat Flavio's first Day 3 model (Codabench Final Evaluation Day 3: Task 1 F1
+0.6291, switch MAE 1.71). Every change we uploaded scored lower on the hidden match.
+
+**Update 19 Dec:** later that night Flavio's second Day 3 session did beat it: Task 1 0.6311 (first-change threshold
+by second) and a better Task 2 (player-movement model). That upload is now `submission/` (see `CHANGELOG.md` and
+`../flavio_submission/README.md`). The tables below compare against the first Day 3 model (0.6291).
 
 If you want to try something new on Task 1, read sections 2 and 3 first. They save you from repeating these tests.
 

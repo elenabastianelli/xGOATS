@@ -1,11 +1,14 @@
-"""Copy of flavio_submission/T1_G4__T2combo_day3/train_t2.py (Flavio, 18 Dec). Only change: it writes into submission/
+"""19 Dec: this script rebuilds the FIRST Day 3 Task 2 model. submission/ now holds Flavio's final Day 3 Task 2
+(movement model, task2c, motion2_coef.npz), which has no training script yet, so this script only writes with --out.
+
+Copy of flavio_submission/T1_G4__T2combo_day3/train_t2.py (Flavio, 18 Dec). Only change: it writes into submission/
 (or into the folder given with --out) instead of its own folder, and finds final_team_tech/ by itself.
 
 Rebuild the Task 2 weights (the task2_* and task2b_* entries of final_weights.npz) of the final package v5 (submission/) from
 the 6 released matches. The other entries of final_weights.npz (Task 3, shared settings) are kept as they are.
 
 Run from final_team_tech/ (the team's v4 harness, Python 3.11 + numpy), after the usual feature builds:
-    python harness/train_v5_task2.py
+    python harness/train_v5_task2.py --out DIR
 
 Task 2 model (18 Dec):
 - The team's Ridge design (23 clues: effort, control now, home on ball, signed clues, control trend, projected change
@@ -32,6 +35,9 @@ _a = argparse.ArgumentParser()
 _a.add_argument("--out", help="folder for final_weights.npz (default: submission/)")
 _out = _a.parse_args().out
 OUT = Path(_out).resolve() if _out else SUB
+if OUT == SUB.resolve():   # 19 Dec: submission/ now holds Flavio's final Task 2 (task2c + motion2_coef.npz), not this model
+    sys.exit("train_v5_task2.py rebuilds the first Day 3 Task 2 model and would overwrite the final one in submission/. "
+             "Give --out DIR to write it elsewhere.")
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path[:0] = [str(SUB), str(ROOT / "harness")]
 import train_final as tf  # noqa: E402
