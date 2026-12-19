@@ -6,6 +6,9 @@ Task 2 4.38 / 9.35 / 10.65 / 10.76), our best score. v5 (the same files plus Mil
 `forecast_model.py`, `mila_submission/T55fix_T2reach`) scored slightly lower on Day 3, so `submission/` went back to
 Day 3 the same evening. The weights are the same in both, so the `*_v5_*` scripts below rebuild them.
 
+**18–19 Dec: 14 more Task 1 variants tested on top of Day 3; none beat it on Codabench.** What was tried, the scores and
+the lessons: `RESULTS_DAY3_TESTS.md` (read it before trying new Task 1 ideas); scripts in `harness/day3_tests/`.
+
 | Task | Final model (Flavio's Day 3) |
 |---|---|
 | 1. Possession | Two-step model on Mila's `pca_role_noload_plus` base (no load, no momentum), C = 0.001, 3-s smoothing. Training windows weighted towards high-tempo moments: tempo² × (1 + 0.3 × changes) for the 40 regressions, tempo² × (1 + 1.0 × changes) for the PCA. Count of changes = Poisson k × tempo of the last 5 and 10 minutes. Decoding (hybrid): first change where P(keep) < 0.55, the other N − 1 after it (when they do not all fit, the window gets fewer than N; forcing exactly N, as in v5, scored lower) |
@@ -43,6 +46,7 @@ Upload file: build it with the starter kit's own `package` command (see below); 
 | `RESULTS_TASK2.md`, `harness/phase3_*.py`, `harness/phase4_*.py` | Task 2 results, load analysis |
 | `submission/` | The Codabench files with the **final models (Flavio's Day 3)** (`task1_two_step.npz` for Task 1, `final_weights.npz` for Task 2); the 8 Dec version is in `reference_tt2/` |
 | `harness/train_v5_task1.py`, `harness/train_v5_task2.py`, `harness/check_v5.py` | 18 Dec: Flavio's Day 3 training scripts writing into `submission/` (same weights for Day 3 and v5), and checks 2–5 of `check_final.py` on the models in `submission/` |
+| `RESULTS_DAY3_TESTS.md`, `harness/day3_tests/` | 18–19 Dec: Task 1 variants tested on top of Day 3 (weights, fewer variables, speeds, group PCAs, pass direction, team identity), none better; scores, lessons and scripts |
 | `flavio_submission/`, `mila_submission/` | The Final Evaluation uploads of 17–18 Dec, each folder exactly as uploaded, with its README and training script |
 | `RESULTS_TWO_STEP.md`, `harness/build_two_step_features.py`, `harness/train_two_step.py`, `harness/make_two_step_packages.py` | Final Task 1 model (12 Dec): tempo + role variables, the 4 variants checked fairly, final weights, one zip per variant (`outputs/packages/`, local kit runs) |
 | `harness/train_final.py`, `harness/check_final.py` | Final models fitted on all 6 matches (`--exclude J03WPY`: on 5, for a fair Codabench test leaderboard); acceptance tests of the final submission |
